@@ -1,15 +1,22 @@
 {
-  "name": "selorah",
+  "name": "selorah-workspace",
   "version": "1.0.0",
   "private": true,
-  "scripts": {
-    "dev": "npm run dev --workspace=frontend",
-    "build": "npm run build --workspace=frontend",
-    "preview": "npm run preview --workspace=frontend"
+  "packageManager": "pnpm@10.18.3",
+  "engines": {
+    "node": ">=20.19"
   },
-  "workspaces": [
-    "frontend"
-  ],
+  "scripts": {
+    "dev": "pnpm --filter @selorah/patient dev",
+    "dev:patient": "pnpm --filter @selorah/patient dev",
+    "dev:api": "pnpm --filter @selorah/api dev",
+    "build": "pnpm --filter @selorah/patient build",
+    "build:api": "pnpm --filter @selorah/api build",
+    "preview": "pnpm --filter @selorah/patient preview",
+    "typecheck": "pnpm --filter @selorah/patient typecheck && pnpm --filter @selorah/api typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test"
+  },
   "dependencies": {
     "dotenv": "^17.4.2"
   }

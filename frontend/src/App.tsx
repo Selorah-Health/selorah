@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import ErrorFallback from './components/ErrorFallback';
@@ -44,12 +44,57 @@ const BlogCms = lazy(() => import('./pages/cms/BlogCms'));
 const SiteCms = lazy(() => import('./pages/cms/SiteCms'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const WaitlistCount = lazy(() => import('./pages/WaitlistCount'));
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
+
+/**
+ * Signals the splash screen only after the lazy route has actually committed.
+ * A sibling rendered inside Suspense would run before the route resolves, so
+ * this wrapper is placed directly around the Routes: React mounts it only when
+ * the current page is ready to paint.
+ */
+function PageReady({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const win = window as Window & { __selorahSplash?: { pageReady?: () => void } };
+    let inner = 0;
+    const outer = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => win.__selorahSplash?.pageReady?.());
+    });
+    return () => {
+      window.cancelAnimationFrame(outer);
+      if (inner) window.cancelAnimationFrame(inner);
+    };
+  }, []);
+
+  return <>{children}</>;
+}
+
+/**
+ * Supabase sends recovery sessions back to the Site URL when the requested
+ * redirect is not on its allow list. Catch that fallback here so a password
+ * reset never leaves the person on the marketing home page.
+ */
+function RecoveryRedirect() {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+    const type = hash.get('type') || url.searchParams.get('type');
+
+    if (type === 'recovery' && url.pathname !== '/reset-password') {
+      window.location.replace(`/reset-password${url.search}${url.hash}`);
+    }
+  }, []);
+
+  return null;
+}
 
 export default function App() {
   return (
     <ErrorBoundary>
       <ToastProvider>
         <SyncProvider>
+          <RecoveryRedirect />
           <ScrollToTop />
           <AppearanceSync />
           <PrivacyPrompt />
@@ -68,6 +113,7 @@ export default function App() {
                 </div>
               }
             >
+              <PageReady>
               <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/stripe" element={<LandingPageStripe />} />
@@ -76,10 +122,12 @@ export default function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/signup/:username" element={<Signup />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/shared/:token" element={<SharedRecord />} />
+              <Route path="/unsubscribe" element={<Unsubscribe />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/about" element={<About />} />
@@ -104,6 +152,7 @@ export default function App() {
               <Route path="/error" element={<ErrorFallback />} />
               <Route path="*" element={<NotFound />} />
               </Routes>
+              </PageReady>
             </Suspense>
           </SiteContentProvider>
         </SyncProvider>

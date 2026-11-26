@@ -6,6 +6,9 @@ import {
   CreditCardIcon,
   DocumentTextIcon,
   ExclamationTriangleIcon,
+  FingerPrintIcon,
+  HeartIcon,
+  IdentificationIcon,
   LockClosedIcon,
   QrCodeIcon,
   ShieldCheckIcon,
@@ -13,6 +16,8 @@ import {
   SparklesIcon,
   StarIcon,
   TrophyIcon,
+  UserGroupIcon,
+  UserPlusIcon,
 } from '@heroicons/react/24/outline';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -162,7 +167,7 @@ export default function Home({
               {greeting}
             </h2>
             {isPro && (
-              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-primary">
+              <span className="-translate-y-0.5 inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-primary">
                 Pro
               </span>
             )}
@@ -248,13 +253,20 @@ export default function Home({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {[
             {
               label: 'Add a record',
               hint: 'Saves offline',
               icon: CloudArrowUpIcon,
               onClick: onAddRecord,
+              danger: false,
+            },
+            {
+              label: 'Share access',
+              hint: 'Time-bound',
+              icon: ShieldCheckIcon,
+              onClick: () => navigate('/dashboard/sharing'),
               danger: false,
             },
             {
@@ -319,6 +331,80 @@ export default function Home({
                   }`}
                 >
                   {action.hint}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-[28px] border border-gray-50 bg-white p-4 shadow-sm sm:p-5">
+        <div className="mb-3">
+          <h3 className="text-sm font-bold tracking-tight text-[#101217]">More in your vault</h3>
+          <p className="text-[11px] font-medium text-gray-400">
+            Every tool you had before is still here, one tap away.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {[
+            {
+              label: 'Referrals',
+              hint: 'Invite and earn',
+              icon: UserPlusIcon,
+              path: '/dashboard/referrals',
+            },
+            {
+              label: 'KYC',
+              hint: 'Verify identity',
+              icon: IdentificationIcon,
+              path: '/dashboard/kyc',
+            },
+            {
+              label: 'Family',
+              hint: 'Shared vault',
+              icon: UserGroupIcon,
+              path: '/dashboard/family',
+            },
+            {
+              label: 'Cycle',
+              hint: 'Track your cycle',
+              icon: HeartIcon,
+              path: '/dashboard/cycle',
+            },
+            {
+              label: 'Resilience',
+              hint: 'Encrypted backup',
+              icon: FingerPrintIcon,
+              path: '/dashboard/resilience',
+            },
+            {
+              label: 'Billing',
+              hint: 'Plan and receipts',
+              icon: CreditCardIcon,
+              path: '/dashboard/billing',
+            },
+            {
+              label: 'Security',
+              hint: 'Sessions and access',
+              icon: ShieldCheckIcon,
+              path: '/dashboard/security',
+            },
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => navigate(item.path)}
+              className="group flex items-center gap-3 rounded-2xl border border-gray-100 bg-[#F8F9FE] p-3 text-left transition-colors hover:border-primary/30 hover:bg-white"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm transition-colors group-hover:bg-primary group-hover:text-white">
+                <item.icon className="h-4.5 w-4.5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[11px] font-bold text-[#101217]">
+                  {item.label}
+                </span>
+                <span className="mt-0.5 block truncate text-[9px] font-semibold uppercase tracking-[0.06em] text-gray-400">
+                  {item.hint}
                 </span>
               </span>
             </button>

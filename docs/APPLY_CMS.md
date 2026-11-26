@@ -5,7 +5,7 @@ The live project already has the older tables (`profiles`, `waitlist`,
 `supabase/migrations`. Several of them are not idempotent and will report
 "already exists" errors.
 
-Only these eight files are new:
+Only these nine files are new:
 
 ```text
 20261112000001_blog_cms.sql
@@ -16,6 +16,7 @@ Only these eight files are new:
 20261115000003_site_admin_owner.sql
 20261116000000_waitlist_email.sql
 20261116000001_blog_linkedin_posts.sql
+20261118000001_blog_faq_all_audiences.sql
 ```
 
 They must run in that order. `site_cms` calls `is_selorah_staff()`, which is
@@ -40,16 +41,16 @@ Open the Supabase SQL editor and paste the whole of:
 supabase/APPLY_CMS.sql
 ```
 
-That file contains the eight migrations in the correct order, wrapped in one
+That file contains the nine migrations in the correct order, wrapped in one
 transaction. It is idempotent, so it is safe to run again if a later step failed.
 Run it once, then reload `/adb`.
 
 ## CLI path
 
 ```bash
-npx supabase login
-npx supabase link --project-ref dbpyyhrbekamyejizson
-npx supabase db push
+pnpm dlx supabase login
+pnpm dlx supabase link --project-ref dbpyyhrbekamyejizson
+pnpm dlx supabase db push
 ```
 
 The CLI applies migrations in filename order, which is already correct.
@@ -95,21 +96,27 @@ Then:
 ## Still needed for email
 
 Applying SQL does not set Edge Function secrets. Set these in the Supabase
-dashboard or with the CLI:
+dashboard or with the CLI. Copy `SEND_EMAIL_HOOK_SECRET` from Authentication >
+Hooks > Send Email instead of inventing one:
 
 ```bash
 supabase secrets set \
   RESEND_API_KEY="re_your_key" \
   EMAIL_FROM="Selorah Health <hello@selorah.app>" \
   EMAIL_REPLY_TO="customer@selorah.app" \
-  EMAIL_CRON_SECRET="$(openssl rand -hex 32)"
+  SEND_EMAIL_HOOK_SECRET="v1,whsec_your_hook_secret" \
+  EMAIL_CRON_SECRET="$(openssl rand -hex 32)" \
+  EMAIL_UNSUBSCRIBE_SECRET="$(openssl rand -hex 32)"
 ```
 
-Then deploy the function:
+Then deploy the email functions:
 
 ```bash
+supabase functions deploy auth-email-hook --no-verify-jwt
 supabase functions deploy send-email --no-verify-jwt
+supabase functions deploy unsubscribe --no-verify-jwt
 ```
 
 The waitlist confirmation trigger queues a row in `email_queue`. Delivery starts
-once the Resend key and `EMAIL_FROM` are present.
+once the Resend key and `EMAIL_FROM` are present. Auth email uses the Send Email
+Hook, not SMTP. See `docs/RESEND_SETUP.md` for the hook URI and secret.

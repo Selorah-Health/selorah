@@ -15,6 +15,7 @@ import {
   ClockIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
+  HomeIcon,
   IdentificationIcon,
   MagnifyingGlassIcon,
   PlusIcon,
@@ -33,8 +34,8 @@ import {
   WAITLIST_ROLES,
 } from '../../lib/waitlist';
 import PortalSidebar from '../../components/PortalSidebar';
+import PortalTopbar from '../../components/PortalTopbar';
 import SEOTitle from '../../components/SEOTitle';
-import ThemeToggle from '../../components/ThemeToggle';
 
 type QaUser = {
   id: string;
@@ -265,7 +266,9 @@ function LoadingState({ label }: { label: string }) {
 export default function QaDashboard() {
   const supabase = createClient();
   const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [users, setUsers] = useState<QaUser[]>([]);
   const [waitlist, setWaitlist] = useState<QaWaitlist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -404,11 +407,10 @@ export default function QaDashboard() {
   }, [users, waitlist]);
 
   const menuItems = [
-    { name: 'Dashboard', icon: ChartBarIcon, path: '/qa' },
+    { name: 'Home', icon: HomeIcon, path: '/qa' },
     { name: 'Waitlist', icon: EnvelopeIcon, path: '/qa/waitlist' },
     { name: 'Users', icon: IdentificationIcon, path: '/qa/users' },
     { name: 'QA lab', icon: BeakerIcon, path: '/qa/lab' },
-    { name: 'Withdrawals', icon: BanknotesIcon, path: '/qa/withdrawals' },
   ];
 
   const pageTitle =
@@ -464,7 +466,7 @@ export default function QaDashboard() {
     ]);
 
   return (
-    <div className="flex app-shell overflow-hidden bg-[#F8F9FE] font-sora selection:bg-primary/30">
+    <div className="flex app-shell dashboard-shell overflow-hidden bg-[#F8F9FE] font-sora selection:bg-primary/30">
       <SEOTitle title={pageTitle} />
       <PortalSidebar
         role="qa"
@@ -475,59 +477,53 @@ export default function QaDashboard() {
         logoutBg="bg-white/15"
         avatarGradient="bg-[#DCE4FF]"
         roleDescription="Quality assurance"
+        mobileOpen={isMobileNavOpen}
+        onMobileClose={() => setIsMobileNavOpen(false)}
       />
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <header className="z-10 flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-5 md:px-8 md:pb-4 md:pt-6 lg:px-12">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white p-1.5 md:hidden">
-              <img src="/logo.svg" alt="" className="h-full w-full object-contain" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-bold tracking-tight text-[#101217] md:text-2xl">
-                {pageTitle}
-              </h1>
-              <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-gray-400">
-                <ShieldCheckIcon className="h-3 w-3 text-primary" />
-                QA workspace
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${
-                live
-                  ? 'border-green-100 bg-green-50 text-green-600'
-                  : 'border-amber-100 bg-amber-50 text-amber-600'
-              }`}
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                {live && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                )}
-                <span
-                  className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-                    live ? 'bg-green-500' : 'bg-amber-500'
-                  }`}
-                />
+        <PortalTopbar
+          title={pageTitle}
+          subtitle="QA workspace"
+          onOpenMenu={() => setIsMobileNavOpen(true)}
+          user={user}
+          avatarGradient="bg-[#DCE4FF]"
+          onProfile={() => navigate('/qa')}
+          actions={
+            <>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${
+                  live
+                    ? 'border-green-100 bg-green-50 text-green-600'
+                    : 'border-amber-100 bg-amber-50 text-amber-600'
+                }`}
+              >
+                <span className="relative flex h-1.5 w-1.5">
+                  {live && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
+                      live ? 'bg-green-500' : 'bg-amber-500'
+                    }`}
+                  />
+                </span>
+                {live ? 'Live' : 'Reconnecting'}
               </span>
-              {live ? 'Live' : 'Reconnecting'}
-            </span>
-            <button
-              type="button"
-              onClick={() => void load(true)}
-              disabled={refreshing}
-              aria-label="Refresh QA data"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
-            >
-              <ArrowPathIcon className={`h-5 w-5 ${refreshing ? 'animate-spin' : ''}`} />
-            </button>
-            <ThemeToggle className="h-10 w-10" />
-          </div>
-        </header>
+              <button
+                type="button"
+                onClick={() => void load(true)}
+                disabled={refreshing}
+                aria-label="Refresh QA data"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+              >
+                <ArrowPathIcon className={`h-5 w-5 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
+            </>
+          }
+        />
 
-        <div data-scroll-root className="flex-1 space-y-8 overflow-y-auto px-4 pb-28 pt-3 scrollbar-hide md:px-8 md:pb-10 lg:px-12">
+        <div data-scroll-root className="flex-1 space-y-8 overflow-y-auto px-4 pb-28 pt-3 scrollbar-hide md:px-6 md:pb-10 lg:px-6">
           {error && (
             <div
               role="alert"
@@ -823,6 +819,23 @@ function Overview({
               <span className="block text-sm font-bold text-[#101217]">Export the waitlist</span>
               <span className="mt-0.5 block text-[11px] font-medium text-gray-400">
                 Download every signup as a CSV file.
+              </span>
+            </span>
+            <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-300" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/qa/withdrawals')}
+            className="flex w-full items-center gap-3 rounded-[24px] border border-gray-50 bg-white p-4 text-left shadow-sm transition-colors hover:border-primary/25"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <BanknotesIcon className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-[#101217]">Withdrawals</span>
+              <span className="mt-0.5 block text-[11px] font-medium text-gray-400">
+                Review payout requests and payment status.
               </span>
             </span>
             <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-300" />

@@ -27,8 +27,13 @@ const SHELL_ASSETS = [
   '/cookie-policy',
   '/dpa',
   '/manifest.webmanifest',
+  '/logo-96.webp',
+  '/logo-192.webp',
   '/logo.png',
   '/logo.svg',
+  '/assets/hero-bg-image-1.webp',
+  '/landing/hero-avatar.webp',
+  '/landing/dashboard-preview.webp',
   '/pwa-192.png',
   '/pwa-512.png',
   '/pwa-maskable-512.png',
@@ -69,13 +74,23 @@ function fetchWithTimeout(request, ms = NETWORK_TIMEOUT_MS, options = {}) {
   });
 }
 
-function fetchAssetWithTimeout(url, ms = 5000) {
+function fetchAssetWithTimeout(url, ms = 5000, cacheMode = 'reload') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
 
-  return fetch(url, { cache: 'reload', signal: controller.signal }).finally(() => {
+  return fetch(url, { cache: cacheMode, signal: controller.signal }).finally(() => {
     clearTimeout(timer);
   });
+}
+
+function isDevModuleRequest(url) {
+  if (url.origin !== self.location.origin) return false;
+  return (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@vite/') ||
+    url.pathname.startsWith('/node_modules/.vite/') ||
+    url.pathname.startsWith('/@fs/')
+  );
 }
 
 function isCacheableAsset(url) {
@@ -89,7 +104,8 @@ function isCacheableAsset(url) {
   }
   if (/\.(mp4|webm|mov)$/i.test(url.pathname)) return false;
   if (url.pathname === '/service-worker.js') return false;
-  return /\.(js|css|png|jpg|jpeg|svg|webp|avif|woff2?|ttf|json|webmanifest)$/i.test(
+  if (isDevModuleRequest(url)) return true;
+  return /\.(js|mjs|css|ts|tsx|jsx|png|jpg|jpeg|svg|webp|avif|woff2?|ttf|json|webmanifest)$/i.test(
     url.pathname
   );
 }
@@ -114,6 +130,20 @@ async function cacheResponse(cache, request, response) {
     }
   }
   return response;
+}
+
+async function networkFirst(cache, request) {
+  try {
+    const response = await fetchWithTimeout(request);
+    await cacheResponse(cache, request, response);
+    return response;
+  } catch {
+    const cached =
+      (await cache.match(request, { ignoreSearch: true })) ||
+      (await caches.match(request, { ignoreSearch: true }));
+    if (cached) return cached;
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
 }
 
 self.addEventListener('install', (event) => {
@@ -149,7 +179,7 @@ self.addEventListener('install', (event) => {
 
       const cacheAsset = async (asset) => {
         try {
-          const response = await fetchAssetWithTimeout(asset);
+          const response = await fetchAssetWithTimeout(asset, 5000, 'default');
           if (!response.ok) return false;
           const target = asset.startsWith('/assets/') ? assetCache : shellCache;
           await target.put(asset, response);
@@ -298,6 +328,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (isDevModuleRequest(url)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(ASSET_CACHE);
+        return networkFirst(cache, request);
+      })()
+    );
+    return;
+  }
+
   if (isCacheableAsset(url) || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       (async () => {
@@ -332,6 +372,35 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+
+  if (event.data?.type === 'CACHE_URLS' && Array.isArray(event.data.urls)) {
+    event.waitUntil(
+      (async () => {
+        const cache = await caches.open(ASSET_CACHE);
+        const urls = event.data.urls
+          .filter((value) => typeof value === 'string')
+          .slice(0, 250);
+
+        await Promise.all(
+          urls.map(async (rawUrl) => {
+            try {
+              const url = new URL(rawUrl);
+              if (!isCacheableAsset(url)) return;
+
+              const existing = await cache.match(url.href, { ignoreSearch: true });
+              if (existing) return;
+
+              const response = await fetch(url.href, { cache: 'no-cache' });
+              if (response.ok) await cache.put(url.href, response.clone());
+            } catch {
+              // A single failed module should not stop the rest.
+            }
+          })
+        );
+      })().catch(() => undefined)
+    );
   }
 });
 

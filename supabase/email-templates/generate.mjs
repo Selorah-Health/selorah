@@ -152,6 +152,15 @@ function shell({
                   </tr>
                 </table>
                 <p style="margin:20px 0 0;font-size:11px;line-height:1.6;color:rgba(255,255,255,0.38);">${BRAND.name} Limited, Lagos, Nigeria. Questions? <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">${BRAND.support}</a></p>
+                <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:rgba(255,255,255,0.38);">
+                  <a href="{{ .SiteURL }}/privacy" style="color:rgba(255,255,255,0.7);text-decoration:none;">Privacy</a>
+                  &nbsp;&middot;&nbsp;
+                  <a href="{{ .SiteURL }}/terms" style="color:rgba(255,255,255,0.7);text-decoration:none;">Terms</a>
+                  &nbsp;&middot;&nbsp;
+                  <a href="{{ .UnsubscribeURL }}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">Unsubscribe</a>
+                  &nbsp;&middot;&nbsp;
+                  <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.7);text-decoration:none;">Contact</a>
+                </p>
               </td>
             </tr>
           </table>

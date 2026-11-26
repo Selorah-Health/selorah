@@ -10,7 +10,7 @@ daily at 07:00 UTC, which is 08:00 in Lagos.
 Run this once on your computer:
 
 ```bash
-npx web-push generate-vapid-keys --json
+pnpm dlx web-push generate-vapid-keys --json
 ```
 
 Keep the private key secret. The public key is safe to put in the frontend.

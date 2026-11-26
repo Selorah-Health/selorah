@@ -1,0 +1,21 @@
+packages:
+  - "frontend"
+  - "backend"
+  - "blockchain"
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 10 blocks lifecycle scripts by default. These packages need their
+# install scripts for native binaries and test tooling to work.
+onlyBuiltDependencies:
+  - "esbuild"
+  - "@swc/core"
+  - "playwright"
+  - "hardhat"
+  - "keccak"
+  - "secp256k1"
+  - "bufferutil"
+  - "utf-8-validate"
+  - "sharp"
+  - "tesseract.js"
+  - "unrs-resolver"

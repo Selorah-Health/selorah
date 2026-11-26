@@ -1,24 +1,5 @@
-// Supabase Edge Function: deliver queued Selorah emails.
-//
-// Deploy:
-//   supabase functions deploy send-email --no-verify-jwt
-//
-// Required function secrets:
-//   RESEND_API_KEY
-//   EMAIL_FROM      e.g. "Selorah Health <hello@selorah.app>"
-//
-// The function drains public.email_queue in small batches. When a provider is
-// not configured it leaves rows queued and reports configured: false, so no
-// email is ever silently dropped or invented. Trigger it from a scheduled job
-// (pg_cron, GitHub Action, or any uptime monitor) with:
-//   POST /functions/v1/send-email  { "limit": 25 }
-//   x-email-cron-secret: <EMAIL_CRON_SECRET>
-//
-// Set EMAIL_CRON_SECRET to stop arbitrary callers from draining the queue.
-// Only the service role can read email_queue, so this function uses the
-// service key and must not be called by the public app.
-
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { unsubscribeUrl } from '../_shared/email/unsubscribe.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -57,6 +38,23 @@ const SOCIAL_LINKS = [
   { name: 'TikTok', href: 'https://tiktok.com/@selorahealth', icon: 'https://www.selorah.app/landing/social-tiktok.png' },
   { name: 'WhatsApp', href: 'https://chat.whatsapp.com/JI2LK41IF8yHiJjEuWKk2M?mode=gi_t', icon: 'https://www.selorah.app/landing/social-whatsapp.png' },
 ];
+
+// The footer preference link is shown on every message. This set only decides
+// whether an unsubscribe choice may suppress a queued message and whether the
+// List-Unsubscribe header is sent. Security and billing messages must still
+// reach the account holder.
+const ESSENTIAL_TEMPLATES = new Set([
+  'payment_receipt',
+  'withdrawal_paid',
+  'security_alert',
+  'login_alert',
+  'upgrade',
+]);
+
+function canUnsubscribe(template: string): boolean {
+  return !ESSENTIAL_TEMPLATES.has(template);
+}
+
 
 
 Deno.serve(async (request) => {
@@ -119,13 +117,40 @@ Deno.serve(async (request) => {
   let sent = 0;
   let failed = 0;
 
+  const recipients = Array.from(
+    new Set(queue.map((email) => email.to_email.trim().toLowerCase()).filter(Boolean))
+  );
+  const suppressed = new Set<string>();
+  if (recipients.length > 0) {
+    const { data: suppressedRows, error: suppressedError } = await admin
+      .from('email_unsubscribes')
+      .select('email')
+      .in('email', recipients);
+    if (!suppressedError) {
+      for (const row of suppressedRows || []) {
+        suppressed.add(String(row.email || '').trim().toLowerCase());
+      }
+    }
+  }
+
   for (const email of queue) {
+    if (suppressed.has(email.to_email.trim().toLowerCase()) && canUnsubscribe(email.template)) {
+      await admin
+        .from('email_queue')
+        .update({ status: 'suppressed', error: 'Unsubscribed' })
+        .eq('id', email.id);
+      continue;
+    }
+
     const rendered = renderTemplate(email);
     const result = await provider.send({
       to: email.to_email,
       subject: rendered.subject,
       html: rendered.html,
       text: rendered.text,
+      headers: canUnsubscribe(email.template)
+        ? { 'List-Unsubscribe': `<${unsubscribeUrl(email.to_email)}>` }
+        : undefined,
     });
 
     if (result.ok) {
@@ -152,6 +177,7 @@ type Provider = {
     subject: string;
     html: string;
     text: string;
+    headers?: Record<string, string>;
   }) => Promise<{ ok: true } | { ok: false; message: string }>;
 };
 
@@ -175,6 +201,7 @@ function resolveProvider(): Provider | null {
             subject: message.subject,
             html: message.html,
             text: message.text,
+            headers: message.headers,
           }),
         });
         if (response.ok) return { ok: true };
@@ -201,34 +228,14 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
   const event = stringValue(payload.event);
   const eventTime = stringValue(payload.time);
   const device = stringValue(payload.device);
-  const city = stringValue(payload.city);
-  const role = stringValue(payload.role);
+
+  const layoutFor = (input: Parameters<typeof layout>[0]) =>
+    layout({ ...input, allowUnsubscribe: true });
 
   switch (email.template) {
-    case 'waitlist_confirmation':
-      return layout({
-        subject: email.subject || 'You are on the Selorah waitlist',
-        preheader: city
-          ? `Early access updates for ${city} are on the way.`
-          : 'Early access updates are on the way.',
-        eyebrow: 'Waitlist',
-        heading: city ? `You are on the list for ${city}` : 'You are on the list',
-        paragraphs: [
-          `Hi ${firstName}, you are on the Selorah waitlist. We will email you when early access opens in your city.`,
-          role === 'hospital' || role === 'doctor'
-            ? 'We will also share the hospital and clinician onboarding steps before launch.'
-            : 'In the meantime, you can read the blog for product updates and practical notes on portable health records.',
-        ],
-        details: [
-          { label: 'Role', value: role || 'Patient' },
-          { label: 'City', value: city || 'Not provided' },
-        ],
-        action: { label: 'Read the latest updates', href: `${BRAND.site}/blog` },
-        note: 'You can reply to this email if your city or role changes. We will not send spam.',
-      });
-
     case 'welcome':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || `Welcome to ${BRAND.name}`,
         preheader: 'Your health records, finally in one place.',
         eyebrow: 'Welcome',
@@ -242,7 +249,8 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
       });
 
     case 'new_survey':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || 'A new paid survey is waiting for you',
         preheader: `${surveyTitle || 'A new survey'} is open on Selorah.`,
         eyebrow: 'Paid research',
@@ -261,7 +269,8 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
       });
 
     case 'upgrade':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || 'Your Selorah Pro plan is active',
         preheader: 'Your Selorah Pro plan is active.',
         eyebrow: 'Subscription',
@@ -282,7 +291,8 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
       });
 
     case 'payment_receipt':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || 'Your Selorah payment receipt',
         preheader: 'Your payment has been confirmed.',
         eyebrow: 'Payment received',
@@ -300,7 +310,8 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
       });
 
     case 'withdrawal_paid':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || 'Your Selorah withdrawal has been paid',
         preheader: 'Your withdrawal has been sent to your bank.',
         eyebrow: 'Withdrawal paid',
@@ -317,8 +328,33 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
         action: { label: 'View earnings', href: `${BRAND.site}/dashboard/earnings` },
       });
 
+    case 'login_alert':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'New sign in to your Selorah account',
+        preheader: 'A new sign in was recorded on your account.',
+        eyebrow: 'Security',
+        heading: 'New sign in to your account',
+        paragraphs: [
+          `Hi ${firstName}, a new sign in was recorded on your Selorah account.`,
+          'If this was you, no action is needed. We send this message so an unexpected sign in never goes unnoticed.',
+        ],
+        details: [
+          {
+            label: 'Time',
+            value: eventTime
+              ? formatDateTime(eventTime)
+              : formatDateTime(new Date().toISOString()),
+          },
+          { label: 'Device', value: device || 'Unknown device' },
+        ],
+        action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
+        note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
+      });
+
     case 'security_alert':
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || 'A security change was made to your Selorah account',
         preheader: 'Review this security change.',
         eyebrow: 'Security',
@@ -337,7 +373,8 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
       });
 
     default:
-      return layout({
+      return layoutFor({
+        to: email.to_email,
         subject: email.subject || `A message from ${BRAND.name}`,
         preheader: 'A new update from Selorah Health.',
         eyebrow: 'Update',
@@ -359,6 +396,8 @@ function layout(input: {
   details?: EmailDetail[];
   action?: { label: string; href: string };
   note?: string;
+  to?: string;
+  allowUnsubscribe?: boolean;
 }): RenderedEmail {
   const paragraphsHtml = input.paragraphs
     .map(
@@ -421,6 +460,13 @@ function layout(input: {
       </a>
     </td>`
   ).join('');
+
+  const unsubscribeHref = input.to ? unsubscribeUrl(input.to) : `${BRAND.site}/unsubscribe`;
+  const allowUnsubscribe = input.allowUnsubscribe === true;
+  const unsubscribeFooterHtml = allowUnsubscribe
+    ? `&nbsp;&middot;&nbsp;
+                  <a href="${unsubscribeHref}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">Unsubscribe</a>`
+    : '';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -495,6 +541,7 @@ function layout(input: {
                   <a href="${BRAND.site}/privacy" style="color:rgba(255,255,255,0.7);text-decoration:none;">Privacy</a>
                   &nbsp;&middot;&nbsp;
                   <a href="${BRAND.site}/terms" style="color:rgba(255,255,255,0.7);text-decoration:none;">Terms</a>
+                  ${unsubscribeFooterHtml}
                   &nbsp;&middot;&nbsp;
                   <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.7);text-decoration:none;">Contact</a>
                 </p>
@@ -519,6 +566,7 @@ function layout(input: {
     '',
     BRAND.name,
     `${BRAND.site}/privacy · ${BRAND.site}/terms`,
+    allowUnsubscribe ? `Unsubscribe: ${unsubscribeHref}` : '',
   ]
     .filter((line, index, lines) => !(line === '' && lines[index - 1] === ''))
     .join('\n');
@@ -534,6 +582,19 @@ function formatDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('en-NG', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
 }
 
 function escapeHtml(value: string): string {

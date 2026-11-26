@@ -471,7 +471,7 @@ export default function Onboarding() {
       <header className="sticky top-0 z-30 border-b border-gray-100 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.svg" alt="Selorah" className="h-8 w-8 object-contain" />
+            <img src="/logo-192.webp" alt="Selorah" className="h-8 w-8 object-contain" />
             <span className="text-base font-bold tracking-tight sm:text-lg">Selorah Health</span>
           </Link>
           <div className="flex items-center gap-3">

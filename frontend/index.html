@@ -14,6 +14,26 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap"
+      />
+    </noscript>
+    <link rel="preload" as="image" href="/logo-192.webp" fetchpriority="high" />
     <script>
       (function () {
         try {
@@ -69,26 +89,118 @@
   </head>
   <body class="bg-gray-50 font-sans text-gray-900">
     <div id="selorah-splash" aria-hidden="true">
-      <img src="/logo.png" alt="" />
+      <img src="/logo-192.webp" alt="" width="96" height="96" fetchpriority="high" decoding="async" />
     </div>
     <script>
       (function () {
         var splash = document.getElementById('selorah-splash');
-        function hideSplash() {
-          if (!splash) return;
+        if (!splash) return;
+
+        var started = performance.now();
+        var MIN_VISIBLE_MS = 300;
+        var MAX_WAIT_MS = 2200;
+        var mounted = false;
+        var pageReady = false;
+        var assetsReady = false;
+        var hidden = false;
+
+        function hideNow() {
+          if (hidden) return;
+          var elapsed = performance.now() - started;
+          if (elapsed < MIN_VISIBLE_MS) {
+            window.setTimeout(hideNow, MIN_VISIBLE_MS - elapsed);
+            return;
+          }
+          hidden = true;
           splash.classList.add('is-hiding');
           window.setTimeout(function () {
             if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
           }, 400);
         }
-        // The app removes the splash after React mounts. If a cached chunk is
-        // missing, keep a calm message visible instead of showing a blank page.
-        window.__selorahHideSplash = hideSplash;
+
+        function maybeHide() {
+          if (!hidden && mounted && pageReady && assetsReady) hideNow();
+        }
+
+        // Decode critical images while the JS bundle is still downloading. The
+        // splash only lifts once both the first route and its images are ready,
+        // so the app never reveals empty image boxes.
+        function preload(src, priority) {
+          return new Promise(function (resolve) {
+            var img = new Image();
+            img.decoding = 'async';
+            try {
+              img.fetchPriority = priority || 'auto';
+            } catch (error) {
+              // Older browsers ignore the hint.
+            }
+            img.onload = function () {
+              if (img.decode) img.decode().then(resolve, resolve);
+              else resolve();
+            };
+            img.onerror = resolve;
+            img.src = src;
+          });
+        }
+
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var critical = ['/logo-192.webp'];
+        if (path === '/') {
+          critical.push('/assets/hero-bg-image-1.webp', '/landing/hero-avatar.webp');
+        } else if (path === '/login') {
+          critical.push('/assets/hero-bg-image-1.webp');
+        } else if (path === '/signup' || path.indexOf('/signup/') === 0) {
+          critical.push('/assets/hero-bg-image-2.webp');
+        } else if (path === '/about') {
+          critical.push('/assets/hero-bg-image-1.webp');
+        } else if (path === '/pricing') {
+          critical.push('/assets/hero-bg-image-1.webp');
+        } else if (/^\/(dashboard|hospital|researcher|insurer|qa)(\/|$)/.test(path)) {
+          critical.push('/assets/total-records-card-icon.png', '/assets/custom-profile-icon-ring.png');
+        }
+
+        var deadline = window.setTimeout(function () {
+          assetsReady = true;
+          maybeHide();
+        }, MAX_WAIT_MS);
+
+        Promise.all(
+          critical.map(function (src) {
+            return preload(src, 'high');
+          })
+        ).then(function () {
+          window.clearTimeout(deadline);
+          assetsReady = true;
+          maybeHide();
+        });
+
+        // Warm below-the-fold art without holding the splash open.
         window.setTimeout(function () {
-          if (!splash || splash.classList.contains('is-hiding')) return;
+          if (path === '/') {
+            preload('/landing/dashboard-preview.webp', 'low');
+            preload('/landing/social-linkedin.png', 'low');
+          }
+        }, 0);
+
+        window.__selorahSplash = {
+          mounted: function () {
+            mounted = true;
+            maybeHide();
+          },
+          pageReady: function () {
+            pageReady = true;
+            maybeHide();
+          },
+          hide: hideNow,
+        };
+
+        // If the app never boots, keep a calm message visible instead of a
+        // blank page.
+        window.setTimeout(function () {
+          if (hidden) return;
           splash.innerHTML =
             '<div style="text-align:center;font-family:Sora,system-ui,sans-serif;padding:24px">' +
-            '<img src="/logo.png" alt="" style="width:96px;height:96px;object-fit:contain;margin:0 auto 16px" />' +
+            '<img src="/logo-192.webp" width="96" height="96" alt="" style="width:96px;height:96px;object-fit:contain;margin:0 auto 16px" />' +
             '<p style="margin:0;color:#101217;font-size:15px;font-weight:700">Still opening Selorah</p>' +
             '<p style="margin:6px 0 0;color:#6B7280;font-size:12px;line-height:1.6;max-width:260px">Check your connection. Your last saved pages will open once the app finishes loading.</p>' +
             '</div>';

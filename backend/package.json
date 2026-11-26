@@ -1,11 +1,12 @@
 {
-  "name": "selorah-backend",
+  "name": "@selorah/api",
   "version": "1.0.0",
   "description": "Backend API for Selorah",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node src/index.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "start": "node dist/index.js"
   },
   "dependencies": {

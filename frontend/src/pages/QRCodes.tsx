@@ -316,15 +316,17 @@ export default function QRCodes() {
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="rounded-[28px] border border-gray-50 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
             <div className="flex flex-col items-center text-center">
-              <div className="rounded-[32px] border border-gray-100 bg-white p-6 shadow-xl shadow-primary/5">
+              <div className="overflow-hidden rounded-[28px] border border-primary/15 bg-white p-6 shadow-xl shadow-primary/5">
                 {permanentToken ? (
                   <QRCodeCanvas
                     value={sharedUrl(permanentToken)}
                     size={230}
                     level="H"
                     includeMargin={false}
+                    fgColor="#4269F5"
+                    className="rounded-[18px]"
                     imageSettings={{
-                      src: '/logo.svg',
+                      src: '/logo.png',
                       x: undefined,
                       y: undefined,
                       height: 48,
@@ -474,8 +476,14 @@ export default function QRCodes() {
 
             {activeToken && (
               <div className="mt-5 rounded-2xl border border-gray-100 bg-[#F8F9FE] p-4 text-center">
-                <div className="mx-auto w-fit rounded-2xl bg-white p-3 shadow-sm">
-                  <QRCodeCanvas value={sharedUrl(activeToken)} size={160} level="H" />
+                <div className="mx-auto w-fit overflow-hidden rounded-2xl border border-primary/15 bg-white p-3 shadow-sm">
+                  <QRCodeCanvas
+                    value={sharedUrl(activeToken)}
+                    size={160}
+                    level="H"
+                    fgColor="#4269F5"
+                    className="rounded-xl"
+                  />
                 </div>
                 <p className="mt-2 text-[10px] font-bold text-[#101217]">
                   {localOnly

@@ -16,6 +16,7 @@ import { kickEmailQueue } from '../lib/emailQueue';
 import { contactPathForRole } from '../lib/contact';
 import {
   normalizeWaitlistRole,
+  notifyWaitlistUpdated,
   WAITLIST_ROLES,
   type WaitlistRole,
 } from '../lib/waitlist';
@@ -163,7 +164,10 @@ export default function WaitlistModal({
         const payload = rpcData as { already_on_list?: boolean };
         const already = Boolean(payload.already_on_list);
         setStatus(already ? 'already' : 'success');
-        if (!already) void kickEmailQueue();
+        if (!already) {
+          void kickEmailQueue();
+          notifyWaitlistUpdated();
+        }
         return;
       }
 
@@ -189,6 +193,7 @@ export default function WaitlistModal({
         if (!error) {
           setStatus('success');
           void kickEmailQueue();
+          notifyWaitlistUpdated();
           return;
         }
 
@@ -287,7 +292,7 @@ export default function WaitlistModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.985 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-h-[94dvh] w-full max-w-[440px] overflow-hidden rounded-none border border-white/10 bg-[#0B0E1F] text-white shadow-[0_32px_120px_-20px_rgba(0,0,0,0.8)]"
+            className="relative max-h-[94dvh] w-full max-w-[440px] overflow-hidden rounded-2xl border border-white/10 bg-[#0B0E1F] text-white shadow-[0_32px_120px_-20px_rgba(0,0,0,0.8)]"
           >
         <div
           aria-hidden
@@ -302,7 +307,7 @@ export default function WaitlistModal({
           type="button"
           onClick={onClose}
           aria-label="Close waitlist"
-          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-none border border-white/10 bg-white/5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
         >
           <XMarkIcon className="h-5 w-5" />
         </button>
@@ -344,7 +349,7 @@ export default function WaitlistModal({
                 )}
               </p>
 
-              <div className="mt-7 rounded-none border border-[#5FFAB0]/20 bg-[#5FFAB0]/10 p-4 text-left">
+              <div className="mt-7 rounded-2xl border border-[#5FFAB0]/20 bg-[#5FFAB0]/10 p-4 text-left">
                 <p className="text-sm font-semibold text-white">Know someone who needs this?</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#B7BCDA]">
                   Invite a friend to join you on the waitlist. The more people who ask for portable
@@ -353,7 +358,7 @@ export default function WaitlistModal({
               </div>
 
               {status === 'success' && (
-                <div className="mt-7 rounded-none border border-white/10 bg-white/[0.04] p-4 text-left">
+                <div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-left">
                   <p className="text-sm font-semibold text-white">
                     Optional: what is your biggest frustration with medical records?
                   </p>
@@ -364,7 +369,7 @@ export default function WaitlistModal({
                         type="button"
                         onClick={() => saveFrustration(frustration)}
                         disabled={savingSurvey}
-                        className="min-h-[38px] rounded-none border border-white/10 px-3 py-2 text-left text-[11px] font-medium text-[#B7BCDA] transition-all hover:border-primary/60 hover:bg-primary/10 hover:text-white disabled:opacity-50"
+                        className="min-h-[38px] rounded-2xl border border-white/10 px-3 py-2 text-left text-[11px] font-medium text-[#B7BCDA] transition-all hover:border-primary/60 hover:bg-primary/10 hover:text-white disabled:opacity-50"
                       >
                         {frustration}
                       </button>
@@ -390,7 +395,7 @@ export default function WaitlistModal({
                 <button
                   type="button"
                   onClick={shareWaitlist}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.99]"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.99]"
                 >
                   <ShareIcon className="h-4 w-4" />
                   {copied ? 'Invite link copied' : 'Invite a friend'}
@@ -398,7 +403,7 @@ export default function WaitlistModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none border border-white/10 bg-white/[0.03] text-sm font-semibold text-white/80 transition-all hover:bg-white/[0.07]"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] text-sm font-semibold text-white/80 transition-all hover:bg-white/[0.07]"
                 >
                   Back to home
                   <ArrowRightIcon className="h-4 w-4" />
@@ -426,7 +431,7 @@ export default function WaitlistModal({
                 {errorMsg && (
                   <div
                     role="alert"
-                    className="rounded-none border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                    className="rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-300"
                   >
                     {errorMsg}
                   </div>
@@ -448,7 +453,7 @@ export default function WaitlistModal({
                             setErrorMsg(null);
                           }}
                           aria-pressed={selected}
-                          className={`min-h-[58px] rounded-none border px-2 py-2 text-left transition-all ${
+                          className={`min-h-[58px] rounded-2xl border px-2 py-2 text-left transition-all ${
                             selected
                               ? 'border-primary bg-primary/15 shadow-[inset_0_0_0_1px_rgba(97,131,255,0.65)]'
                               : 'border-white/10 bg-white/[0.03] hover:border-white/25'
@@ -499,7 +504,7 @@ export default function WaitlistModal({
                         setErrorMsg(null);
                       }}
                       placeholder={isHospital ? 'St. Mary Hospital' : 'Your full name'}
-                      className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </span>
                 </label>
@@ -521,7 +526,7 @@ export default function WaitlistModal({
                         setErrorMsg(null);
                       }}
                       placeholder="you@email.com"
-                      className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </span>
                 </label>
@@ -544,7 +549,7 @@ export default function WaitlistModal({
                             setErrorMsg(null);
                           }}
                           placeholder="Who should we speak to?"
-                          className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </span>
                     </label>
@@ -560,7 +565,7 @@ export default function WaitlistModal({
                           value={city}
                           onChange={(event) => setCity(event.target.value)}
                           placeholder="Lagos"
-                          className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </label>
                       <label className="block">
@@ -575,7 +580,7 @@ export default function WaitlistModal({
                             value={phone}
                             onChange={(event) => setPhone(event.target.value)}
                             placeholder="+234"
-                            className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
                         </span>
                       </label>
@@ -595,7 +600,7 @@ export default function WaitlistModal({
                         value={organization}
                         onChange={(event) => setOrganization(event.target.value)}
                         placeholder="Where you practise"
-                        className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
                     <label className="block">
@@ -607,7 +612,7 @@ export default function WaitlistModal({
                         value={specialty}
                         onChange={(event) => setSpecialty(event.target.value)}
                         placeholder="Cardiology"
-                        className="min-h-[50px] w-full rounded-none border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
                   </div>
@@ -616,7 +621,7 @@ export default function WaitlistModal({
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-none bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.99] disabled:opacity-60"
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.99] disabled:opacity-60"
                 >
                   {status === 'loading' ? (
                     <>

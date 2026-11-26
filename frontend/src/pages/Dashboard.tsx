@@ -1,31 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowRightOnRectangleIcon,
   BeakerIcon,
-  BellIcon,
   CloudArrowUpIcon,
-  CreditCardIcon,
+  Cog6ToothIcon,
   DocumentDuplicateIcon,
-  ExclamationTriangleIcon,
-  FingerPrintIcon,
-  HeartIcon,
   HomeIcon,
-  IdentificationIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
   QrCodeIcon,
   ShieldCheckIcon,
-  TrophyIcon,
-  UserPlusIcon,
   WalletIcon,
-  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { createClient } from '../lib/supabase/client';
-import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import SEOTitle from '../components/SEOTitle';
-import SidebarPanelIcon from '../components/SidebarPanelIcon';
-import { clearLocalSession, readLocalSession, writeLocalSession } from '../lib/auth/session';
-import { fetchMedicalRecords, type MedicalRecord } from '../lib/records';
+import PortalSidebar from '../components/PortalSidebar';
+import PortalTopbar from '../components/PortalTopbar';
+import { readLocalSession, writeLocalSession } from '../lib/auth/session';
+import {
+  fetchMedicalRecords,
+  RECORDS_CHANGED_EVENT,
+  type MedicalRecord,
+} from '../lib/records';
 import { readProState, refreshProFromProfile } from '../lib/pro';
 import { fetchEarnings, formatNaira } from '../lib/earnings';
 import { claimPendingReferral } from '../lib/referrals';
@@ -37,13 +31,13 @@ import { isOffline, readSnapshot, writeSnapshot } from '../lib/offlineSnapshot';
 // Tab Components
 import Home from '../components/dashboard/Home';
 import Records from '../components/dashboard/Records';
+import Sharing from '../components/dashboard/Sharing';
 import Research from '../components/dashboard/Research';
 import Earnings from '../components/dashboard/Earnings';
 import Referrals from '../components/dashboard/Referrals';
 import Profile from '../components/dashboard/Profile';
 import AddRecordModal from '../components/dashboard/AddRecordModal';
 import MobileWalkthrough from '../components/MobileWalkthrough';
-import ThemeToggle from '../components/ThemeToggle';
 import Notifications from './Notifications';
 import RecordDetails from './RecordDetails';
 import AccessLog from './AccessLog';
@@ -100,9 +94,7 @@ export default function Dashboard() {
   const [user, setUser] = useState<DashboardUser | null>(null);
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [search, setSearch] = useState('');
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [summary, setSummary] = useState<DashboardSummary>(EMPTY_SUMMARY);
   const [isPro, setIsPro] = useState(false);
   const navigate = useNavigate();
@@ -375,16 +367,22 @@ export default function Dashboard() {
       });
     };
 
+    const handleRecordsChanged = () => {
+      void loadRecords();
+    };
+
     window.addEventListener('selorah:pro-updated', handleProUpdate);
     window.addEventListener('selorah:avatar-updated', handleAvatarUpdate);
     window.addEventListener('storage', handleStorage);
     window.addEventListener('focus', handleFocus);
+    window.addEventListener(RECORDS_CHANGED_EVENT, handleRecordsChanged);
     return () => {
       cancelled = true;
       window.removeEventListener('selorah:pro-updated', handleProUpdate);
       window.removeEventListener('selorah:avatar-updated', handleAvatarUpdate);
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener(RECORDS_CHANGED_EVENT, handleRecordsChanged);
     };
   }, [supabase, loadRecords, loadSummary]);
 
@@ -471,15 +469,6 @@ export default function Dashboard() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (!isSidebarOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous || '';
-    };
-  }, [isSidebarOpen]);
-
   const getFormattedDate = () => {
     const date = new Date();
     const day = date.getDate();
@@ -490,12 +479,6 @@ export default function Dashboard() {
     const month = date.toLocaleDateString('en-US', { month: 'long' });
     const year = date.getFullYear();
     return `${weekday}, ${day}${suffix} ${month} ${year}`;
-  };
-
-  const handleLogout = () => {
-    clearLocalSession();
-    navigate('/login');
-    void supabase.auth.signOut();
   };
 
   const handleSearchChange = (value: string) => {
@@ -512,20 +495,10 @@ export default function Dashboard() {
   const primaryItems = [
     { name: 'Home', icon: HomeIcon, path: '/dashboard' },
     { name: 'Records', icon: DocumentDuplicateIcon, path: '/dashboard/records' },
+    { name: 'Sharing', icon: ShieldCheckIcon, path: '/dashboard/sharing' },
     { name: 'Research', icon: BeakerIcon, path: '/dashboard/research' },
     { name: 'Earnings', icon: WalletIcon, path: '/dashboard/earnings' },
-    { name: 'Referrals', icon: UserPlusIcon, path: '/dashboard/referrals' },
-  ];
-
-  const secondaryItems = [
-    { name: 'KYC', icon: IdentificationIcon, path: '/dashboard/kyc' },
-    { name: 'Access log', icon: ShieldCheckIcon, path: '/dashboard/access-log' },
-    { name: 'QR codes', icon: QrCodeIcon, path: '/dashboard/qrcodes' },
-    { name: 'Selorah card', icon: CreditCardIcon, path: '/dashboard/card' },
-    { name: 'Rewards', icon: TrophyIcon, path: '/dashboard/rewards' },
-    { name: 'Cycle', icon: HeartIcon, path: '/dashboard/cycle' },
-    { name: 'Emergency', icon: ExclamationTriangleIcon, path: '/dashboard/emergency' },
-    { name: 'Resilience', icon: FingerPrintIcon, path: '/dashboard/resilience' },
+    { name: 'Settings', icon: Cog6ToothIcon, path: '/dashboard/profile' },
   ];
 
   const filteredRecords = search.trim()
@@ -545,10 +518,11 @@ export default function Dashboard() {
     const path = location.pathname;
     if (path === '/dashboard') return 'Dashboard';
     if (path.startsWith('/dashboard/records')) return 'Medical records';
+    if (path === '/dashboard/sharing') return 'Sharing';
     if (path === '/dashboard/research') return 'Research';
     if (path === '/dashboard/earnings') return 'Earnings';
     if (path === '/dashboard/referrals') return 'Referrals';
-    if (path === '/dashboard/profile') return 'Profile and settings';
+    if (path === '/dashboard/profile') return 'Settings';
     if (path === '/dashboard/kyc') return 'KYC and identity';
     if (path === '/dashboard/notifications') return 'Notifications';
     if (path === '/dashboard/access-log') return 'Access log';
@@ -571,296 +545,76 @@ export default function Dashboard() {
     'there';
 
   return (
-    <div className="flex app-shell overflow-hidden bg-[#F8F9FE] font-sora selection:bg-primary/30">
+    <div className="flex app-shell dashboard-shell overflow-hidden bg-[#F8F9FE] font-sora selection:bg-primary/30">
       <SEOTitle title={getPageTitle()} />
 
-      <aside
-        className={`relative z-50 hidden h-full shrink-0 flex-col bg-primary text-white transition-all duration-300 md:flex ${
-          isCollapsed ? 'w-[84px]' : 'w-[248px] xl:w-[264px]'
-        }`}
-      >
-        <div className={`border-b border-white/10 p-5 pb-4 ${isCollapsed ? 'px-4' : ''}`}>
-          <div
-            className={`flex items-center ${
-              isCollapsed ? 'flex-col justify-center gap-4' : 'justify-between'
-            }`}
-          >
-            <NavLink to="/" className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0 object-contain" />
-              {!isCollapsed && (
-                <span className="text-lg font-bold tracking-tight">Selorah</span>
-              )}
-            </NavLink>
-            <button
-              type="button"
-              aria-label="Collapse sidebar"
-              onClick={() => setIsCollapsed((value) => !value)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white"
-            >
-              <SidebarPanelIcon className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className={`border-b border-white/10 py-5 ${isCollapsed ? 'px-3' : 'px-4'}`}>
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className={`flex w-full items-center justify-center gap-2.5 rounded-2xl border border-dashed border-white/35 bg-white/5 py-3 text-sm font-bold text-white transition-all hover:bg-white/10 ${
-              isCollapsed ? 'px-0' : ''
-            }`}
-            title="Add a record"
-          >
-            <CloudArrowUpIcon className="h-5 w-5 shrink-0" />
-            {!isCollapsed && <span>Add a record</span>}
-          </button>
-        </div>
-
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 scrollbar-hide">
-          {primaryItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === '/dashboard'}
-              title={item.name}
-              className={({ isActive }) =>
-                `flex w-full items-center rounded-xl px-4 py-3 transition-all ${
-                  isActive
-                    ? 'bg-white/20 font-bold text-white'
-                    : 'text-white/75 hover:bg-white/5 hover:text-white'
-                } ${isCollapsed ? 'justify-center px-0' : 'gap-3'}`
-              }
-            >
-              <item.icon className="h-5 w-5 shrink-0" />
-              {!isCollapsed && <span className="text-sm tracking-tight">{item.name}</span>}
-            </NavLink>
-          ))}
-
-          {!isCollapsed && (
-            <p className="px-4 pb-1 pt-5 text-[9px] font-black uppercase tracking-[0.18em] text-white/35">
-              Security
-            </p>
-          )}
-          {secondaryItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              title={item.name}
-              className={({ isActive }) =>
-                `flex w-full items-center rounded-xl px-4 py-3 transition-all ${
-                  isActive
-                    ? 'bg-white/20 font-bold text-white'
-                    : 'text-white/75 hover:bg-white/5 hover:text-white'
-                } ${isCollapsed ? 'justify-center px-0' : 'gap-3'}`
-              }
-            >
-              <item.icon className="h-5 w-5 shrink-0" />
-              {!isCollapsed && <span className="text-sm tracking-tight">{item.name}</span>}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="mt-auto border-t border-white/10 pb-5 pt-5">
-          <NavLink
-            to="/dashboard/profile"
-            className={({ isActive }) =>
-              `mx-3 mb-4 flex items-center gap-3 rounded-xl p-2 transition-all ${
-                isActive ? 'bg-white/10' : 'hover:bg-white/5'
-              } ${isCollapsed ? 'justify-center' : ''}`
-            }
-          >
-            <div
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-[2px] shadow-sm"
-              style={{
-                backgroundImage: "url('/assets/custom-profile-icon-ring.png')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-            >
-              {user?.user_metadata?.avatar_url ? (
-                <img
-                  src={user.user_metadata.avatar_url}
-                  alt="Profile photo"
-                  className="h-full w-full rounded-full object-cover"
-                />
-              ) : (
-                <div className={`h-full w-full rounded-full ${avatarGradient}`} />
-              )}
-              <div
-                className={`absolute ${
-                  isCollapsed ? '-bottom-2' : '-bottom-1 -right-1'
-                } z-10 rounded-full border-2 border-white bg-[#DCE4FF] px-1.5 py-0.5 text-[8px] font-black uppercase text-primary shadow-sm`}
-              >
-                {isPro ? 'Pro' : 'Free'}
-              </div>
-            </div>
-            {!isCollapsed && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold leading-tight text-white">
-                  {user?.user_metadata?.first_name || 'Your profile'}
-                </p>
-                <p className="truncate text-[11px] font-medium text-white/45">
-                  {user?.email || ''}
-                </p>
-              </div>
-            )}
-          </NavLink>
-
-          <div className={isCollapsed ? 'px-3' : 'px-4'}>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Log out"
-              className={`flex w-full items-center justify-center gap-2.5 rounded-full bg-white/15 py-3 text-sm font-bold text-white transition-colors hover:bg-white/25 ${
-                isCollapsed ? 'px-0' : ''
-              }`}
-            >
-              <ArrowRightOnRectangleIcon className="h-5 w-5 shrink-0" />
-              {!isCollapsed && <span>Log out</span>}
-            </button>
-          </div>
-        </div>
-      </aside>
+      <PortalSidebar
+        role="patient"
+        roleTag="Patient"
+        menuItems={primaryItems}
+        user={user}
+        sidebarBg="bg-primary"
+        logoutBg="bg-white/15"
+        avatarGradient={avatarGradient}
+        roleDescription="Patient"
+        plan={isPro ? 'pro' : 'free'}
+        mobileOpen={isSidebarOpen}
+        onMobileClose={() => setIsSidebarOpen(false)}
+        primaryAction={{
+          label: 'Add a record',
+          icon: CloudArrowUpIcon,
+          onClick: () => setShowAddModal(true),
+        }}
+        profilePath="/dashboard/profile"
+      />
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <header className="z-10 flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-5 md:px-8 md:pb-4 md:pt-6 lg:px-12">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsSidebarOpen(true)}
-              aria-label="Open menu"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-gray-200 bg-white p-2 md:hidden"
-            >
-              <SidebarPanelIcon className="h-5 w-5 text-[#101217]" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-bold tracking-tight text-[#101217] md:text-2xl">
-                {getPageTitle()}
-              </h1>
-            </div>
-          </div>
+        <PortalTopbar
+          title={getPageTitle()}
+          onOpenMenu={() => setIsSidebarOpen(true)}
+          search={{
+            value: search,
+            onChange: handleSearchChange,
+            onSubmit: () => {
+              if (search.trim()) {
+                navigate(`/dashboard/search?q=${encodeURIComponent(search.trim())}`);
+              }
+            },
+            placeholder: 'Search records...',
+            mobilePlaceholder: 'Search records by name or type',
+          }}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard/earnings')}
+                title="Available earnings"
+                className="hidden h-10 items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 text-[11px] font-bold text-[#101217] transition-colors hover:border-primary/40 hover:text-primary sm:flex"
+              >
+                <WalletIcon className="h-4 w-4 text-primary" />
+                {formatNaira(summary.earningsAvailable)}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard/qrcodes')}
+                aria-label="Open QR codes"
+                className="hidden h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary/40 hover:text-primary sm:flex"
+              >
+                <QrCodeIcon className="h-5 w-5" />
+              </button>
+            </>
+          }
+          user={user}
+          avatarGradient={avatarGradient}
+          onProfile={() => navigate('/dashboard/profile')}
+          notifications={summary.unreadNotifications}
+          onNotifications={() => navigate('/dashboard/notifications')}
+        />
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="relative hidden w-[300px] md:block lg:w-[340px]">
-              <MagnifyingGlassIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => handleSearchChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && search.trim()) {
-                    event.preventDefault();
-                    navigate(`/dashboard/search?q=${encodeURIComponent(search.trim())}`);
-                  }
-                }}
-                placeholder="Search records..."
-                className="min-h-[44px] w-full rounded-full border border-gray-200 bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-[#101217] outline-none transition-colors placeholder:text-gray-300 focus:border-primary"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((value) => !value)}
-              aria-label="Search records"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 md:hidden"
-            >
-              {mobileSearchOpen ? (
-                <XMarkIcon className="h-5 w-5" />
-              ) : (
-                <MagnifyingGlassIcon className="h-5 w-5" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/earnings')}
-              title="Available earnings"
-              className="hidden h-10 items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 text-[11px] font-bold text-[#101217] transition-colors hover:border-primary/40 hover:text-primary sm:flex"
-            >
-              <WalletIcon className="h-4 w-4 text-primary" />
-              {formatNaira(summary.earningsAvailable)}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/qrcodes')}
-              aria-label="Open QR codes"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary/40 hover:text-primary sm:flex"
-            >
-              <QrCodeIcon className="h-5 w-5" />
-            </button>
-
-            <ThemeToggle className="h-10 w-10" />
-
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/notifications')}
-              aria-label="Notifications"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary/40 hover:text-primary"
-            >
-              <BellIcon className="h-5 w-5" />
-              {summary.unreadNotifications > 0 && (
-                <span className="absolute right-2 top-2 flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-primary" />
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/profile')}
-              aria-label="Open profile"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full p-[2px] shadow-sm"
-              style={{
-                backgroundImage: "url('/assets/custom-profile-icon-ring.png')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-            >
-              {user?.user_metadata?.avatar_url ? (
-                <img
-                  src={user.user_metadata.avatar_url}
-                  alt="Profile photo"
-                  className="h-full w-full rounded-full object-cover"
-                />
-              ) : (
-                <div className={`h-full w-full rounded-full ${avatarGradient}`} />
-              )}
-              {isPro && (
-                <span className="absolute -bottom-1 -right-1 z-10 rounded-full border-2 border-white bg-[#DCE4FF] px-1.5 py-0.5 text-[8px] font-black uppercase text-primary">
-                  Pro
-                </span>
-              )}
-            </button>
-          </div>
-        </header>
-
-        {mobileSearchOpen && (
-          <div className="px-4 pb-3 md:hidden">
-            <div className="relative">
-              <MagnifyingGlassIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" />
-              <input
-                type="search"
-                autoFocus
-                value={search}
-                onChange={(event) => handleSearchChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && search.trim()) {
-                    event.preventDefault();
-                    navigate(`/dashboard/search?q=${encodeURIComponent(search.trim())}`);
-                  }
-                }}
-                placeholder="Search records by name or type"
-                className="min-h-[46px] w-full rounded-2xl border border-gray-200 bg-white py-2.5 pl-11 pr-4 text-sm font-medium outline-none placeholder:text-gray-300 focus:border-primary"
-              />
-            </div>
-          </div>
-        )}
 
         <div
           data-scroll-root
-          className="flex-1 space-y-8 overflow-y-auto px-4 pb-28 pt-3 scrollbar-hide md:px-8 md:pb-10 lg:px-12"
+          className="flex-1 space-y-8 overflow-y-auto px-4 pb-28 pt-3 scrollbar-hide md:px-6 md:pb-10 lg:px-6"
         >
           {loading ? (
             <div className="space-y-5">
@@ -901,6 +655,15 @@ export default function Dashboard() {
                 }
               />
               <Route path="records/:id" element={<RecordDetails />} />
+              <Route
+                path="sharing"
+                element={
+                  <Sharing
+                    activeGrants={summary.activeGrants}
+                    recentAccess={summary.recentAccess}
+                  />
+                }
+              />
               <Route path="research" element={<Research />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="referrals" element={<Referrals />} />
@@ -933,156 +696,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <nav className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-1 border-t border-gray-100 bg-white/95 px-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-6px_24px_rgba(0,0,0,0.04)] backdrop-blur-lg md:hidden">
-          {[
-            { name: 'Home', icon: HomeIcon, path: '/dashboard' },
-            { name: 'Records', icon: DocumentDuplicateIcon, path: '/dashboard/records' },
-          ].map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === '/dashboard'}
-              className={({ isActive }) =>
-                `flex min-w-0 flex-1 basis-0 flex-col items-center gap-1 rounded-xl py-1.5 transition-all ${
-                  isActive ? 'text-primary' : 'text-gray-400'
-                }`
-              }
-            >
-              <item.icon className="h-5 w-5" />
-              <span className="max-w-full truncate text-center text-[9px] font-bold">
-                {item.name}
-              </span>
-            </NavLink>
-          ))}
-
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            aria-label="Add a record"
-            className="-mt-6 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-xl shadow-primary/35 transition-transform active:scale-95"
-          >
-            <PlusIcon className="h-6 w-6" />
-          </button>
-
-          {[
-            { name: 'Research', icon: BeakerIcon, path: '/dashboard/research' },
-            { name: 'Profile', icon: UserCircleSmall, path: '/dashboard/profile' },
-          ].map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              className={({ isActive }) =>
-                `flex min-w-0 flex-1 basis-0 flex-col items-center gap-1 rounded-xl py-1.5 transition-all ${
-                  isActive ? 'text-primary' : 'text-gray-400'
-                }`
-              }
-            >
-              <item.icon className="h-5 w-5" />
-              <span className="max-w-full truncate text-center text-[9px] font-bold">
-                {item.name}
-              </span>
-            </NavLink>
-          ))}
-        </nav>
       </main>
 
-      {isSidebarOpen && (
-        <div className="fixed inset-0 z-[90] md:hidden">
-          <div
-            className="absolute inset-0 bg-[#05081A]/60 backdrop-blur-sm"
-            onClick={() => setIsSidebarOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-[340px] flex-col bg-[#020924] text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
-              <div className="flex items-center gap-2.5">
-                <img src="/logo.svg" alt="" className="h-9 w-9 object-contain" />
-                <span className="text-lg font-bold">Selorah</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsSidebarOpen(false)}
-                aria-label="Close menu"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/70"
-              >
-                <XMarkIcon className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 py-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAddModal(true);
-                  setIsSidebarOpen(false);
-                }}
-                className="mb-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-bold text-white"
-              >
-                <PlusIcon className="h-5 w-5" />
-                Add a record
-              </button>
-
-              <div className="space-y-1">
-                {primaryItems.map((item) => (
-                  <NavLink
-                    key={item.name}
-                    to={item.path}
-                    end={item.path === '/dashboard'}
-                    onClick={() => setIsSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      `flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
-                        isActive
-                          ? 'bg-white/10 font-bold text-white'
-                          : 'text-white/65 hover:bg-white/5'
-                      }`
-                    }
-                  >
-                    <item.icon className="h-5 w-5 shrink-0" />
-                    <span className="truncate">{item.name}</span>
-                  </NavLink>
-                ))}
-              </div>
-
-              <p className="px-4 pb-1 pt-6 text-[9px] font-black uppercase tracking-[0.18em] text-white/30">
-                Security
-              </p>
-              <div className="space-y-1">
-                {[
-                  ...secondaryItems,
-                  { name: 'Notifications', icon: BellIcon, path: '/dashboard/notifications' },
-                  { name: 'Billing', icon: WalletIcon, path: '/dashboard/billing' },
-                ].map((item) => (
-                  <NavLink
-                    key={item.name}
-                    to={item.path}
-                    onClick={() => setIsSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      `flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
-                        isActive
-                          ? 'bg-white/10 font-bold text-white'
-                          : 'text-white/65 hover:bg-white/5'
-                      }`
-                    }
-                  >
-                    <item.icon className="h-5 w-5 shrink-0" />
-                    <span className="truncate">{item.name}</span>
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-white/10 p-4">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 py-3 text-sm font-bold text-white/85"
-              >
-                <ArrowRightOnRectangleIcon className="h-5 w-5" />
-                Log out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <AddRecordModal
         isOpen={showAddModal}
@@ -1093,22 +708,5 @@ export default function Dashboard() {
       <KeyboardShortcuts onAddRecord={() => setShowAddModal(true)} />
       <MobileWalkthrough />
     </div>
-  );
-}
-
-function UserCircleSmall({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="10" r="3" />
-      <path d="M6.5 18a6 6 0 0 1 11 0" strokeLinecap="round" />
-    </svg>
   );
 }

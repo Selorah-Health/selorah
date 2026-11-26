@@ -1,6 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isOffline, readSnapshot, writeSnapshot } from './offlineSnapshot';
 
+export const RECORDS_CHANGED_EVENT = 'selorah:records-changed';
+
+export function notifyRecordsChanged() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(RECORDS_CHANGED_EVENT));
+}
+
 export type MedicalRecord = {
   id: string;
   name: string;

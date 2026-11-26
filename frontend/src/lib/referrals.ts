@@ -26,6 +26,11 @@ export type ReferralActionResult = {
   username?: string;
 };
 
+export type UsernameAvailability = ReferralActionResult & {
+  available?: boolean;
+  unavailable?: boolean;
+};
+
 export function readPendingReferralCode(): string {
   if (typeof window === 'undefined') return '';
   return window.localStorage.getItem(REFERRAL_STORAGE_KEY)?.trim().toLowerCase() || '';
@@ -38,7 +43,7 @@ export function clearPendingReferralCode() {
 
 export function referralLink(username: string) {
   const origin = typeof window === 'undefined' ? 'https://www.selorah.app' : window.location.origin;
-  return `${origin}/signup?ref=${encodeURIComponent(username)}`;
+  return `${origin}/signup/${encodeURIComponent(username)}`;
 }
 
 function asAction(data: unknown): ReferralActionResult {
@@ -142,6 +147,43 @@ export async function setReferralCode(
   }
 
   return asAction(data);
+}
+
+export async function checkUsernameAvailable(
+  supabase: SupabaseClient,
+  username: string
+): Promise<UsernameAvailability> {
+  const cleaned = username.trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(cleaned)) {
+    return {
+      ok: false,
+      available: false,
+      message: 'Use 3 to 20 lowercase letters, numbers, hyphens, or underscores.',
+    };
+  }
+
+  const { data, error } = await supabase.rpc('check_username_available', {
+    p_username: cleaned,
+  });
+  if (error) {
+    const missingFunction =
+      error.code === 'PGRST202' || /could not find the function/i.test(error.message);
+    if (missingFunction) {
+      return {
+        ok: false,
+        available: false,
+        unavailable: true,
+        message: 'Availability checks are not live yet. Your save will still check the name.',
+      };
+    }
+    return { ok: false, available: false, message: error.message };
+  }
+
+  const result = asAction(data) as UsernameAvailability;
+  return {
+    ...result,
+    available: Boolean(result.available ?? result.ok),
+  };
 }
 
 export function suggestUsername(firstName: string, fullName: string) {

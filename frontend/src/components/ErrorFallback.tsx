@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowPathIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 type ErrorFallbackProps = {
   error?: Error | null;
@@ -52,13 +52,20 @@ export default function ErrorFallback({ onRetry }: ErrorFallbackProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F8F9FE] px-5 py-12 font-sora text-[#101217]">
       <main className="w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-8 text-center shadow-[0_30px_80px_-30px_rgba(5,8,26,0.28)] backdrop-blur-2xl">
-        <img src="/logo.svg" alt="Selorah" className="mx-auto h-12 w-12 object-contain" />
+        <span
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
+            recovering ? 'bg-primary/10 text-primary' : 'bg-amber-500/10 text-amber-500'
+          }`}
+        >
+          {recovering ? (
+            <ArrowPathIcon className="h-6 w-6 animate-spin" />
+          ) : (
+            <ExclamationTriangleIcon className="h-6 w-6" />
+          )}
+        </span>
 
         {recovering ? (
           <>
-            <span className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <ArrowPathIcon className="h-5 w-5 animate-spin" />
-            </span>
             <h1 className="mt-5 text-xl font-bold tracking-tight">Opening Selorah</h1>
             <p className="mt-2 text-sm font-medium leading-relaxed text-gray-400">
               This will only take a moment. Your health data stays safe.
@@ -66,9 +73,6 @@ export default function ErrorFallback({ onRetry }: ErrorFallbackProps) {
           </>
         ) : (
           <>
-            <span className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <ArrowPathIcon className="h-5 w-5" />
-            </span>
             <h1 className="mt-5 text-xl font-bold tracking-tight">
               Selorah needs a quick refresh
             </h1>
@@ -78,7 +82,7 @@ export default function ErrorFallback({ onRetry }: ErrorFallbackProps) {
             <button
               type="button"
               onClick={refresh}
-              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none bg-primary px-5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-colors hover:bg-primary-hover"
+              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-colors hover:bg-primary-hover"
             >
               <ArrowPathIcon className="h-4 w-4" />
               Refresh Selorah

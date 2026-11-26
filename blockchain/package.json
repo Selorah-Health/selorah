@@ -1,5 +1,5 @@
 {
-  "name": "selorah-smart-contracts",
+  "name": "@selorah/contracts",
   "version": "1.0.0",
   "description": "Smart contracts for Selorah on Monad",
   "scripts": {

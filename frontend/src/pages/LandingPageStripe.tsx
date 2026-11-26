@@ -17,7 +17,6 @@ import {
   ShieldCheckIcon,
   UserGroupIcon,
   UserIcon,
-  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -28,6 +27,7 @@ import WaitlistModal, { type WaitlistRole } from '../components/WaitlistModal';
 import MotionProvider from '../components/MotionProvider';
 import Reveal from '../components/landing/Reveal';
 import HeroProductVideo from '../components/landing/HeroProductVideo';
+import { ANNOUNCEMENT_DISCLAIMER } from '../lib/siteContent';
 
 const RECORD_ROWS = [
   {
@@ -1002,7 +1002,7 @@ export default function LandingPageStripe() {
           announcementTone="dark"
           announcement={
             showAnnouncement ? (
-              <span className="relative flex w-full items-center justify-center gap-2 pr-6">
+              <span className="inline-flex items-center gap-1.5">
                 <span>Selorah is opening city by city.</span>
                 <button
                   type="button"
@@ -1012,17 +1012,11 @@ export default function LandingPageStripe() {
                   Join the waitlist
                   <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAnnouncement(false)}
-                  aria-label="Dismiss announcement"
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-white/50 transition-colors hover:text-white"
-                >
-                  <XMarkIcon className="h-3.5 w-3.5" strokeWidth={2} />
-                </button>
               </span>
             ) : undefined
           }
+          disclaimer={<span>{ANNOUNCEMENT_DISCLAIMER}</span>}
+          onDismissAnnouncement={() => setShowAnnouncement(false)}
         />
 
         <main>

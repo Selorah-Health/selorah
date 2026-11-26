@@ -16,7 +16,12 @@ import {
 } from '@heroicons/react/24/outline';
 import { createClient } from '../lib/supabase/client';
 import { useToast } from '../contexts/ToastContext';
-import { FILE_CATEGORY_TO_TYPE, formatRecordDate, RECORD_CATEGORIES } from '../lib/records';
+import {
+  FILE_CATEGORY_TO_TYPE,
+  formatRecordDate,
+  notifyRecordsChanged,
+  RECORD_CATEGORIES,
+} from '../lib/records';
 import { confirmDialog } from '../lib/dialogs';
 
 type RecordRow = {
@@ -231,6 +236,7 @@ export default function RecordDetails() {
       );
       setShowEdit(false);
       setShowMenu(false);
+      notifyRecordsChanged();
       toastSuccess('Record details updated.');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not update this record.';
@@ -258,6 +264,7 @@ export default function RecordDetails() {
     try {
       const { error } = await supabase.from('medical_records').delete().eq('id', record.id);
       if (error) throw error;
+      notifyRecordsChanged();
       toastSuccess('Record deleted.');
       navigate('/dashboard/records');
     } catch (error) {
@@ -408,7 +415,7 @@ export default function RecordDetails() {
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur">
-                <img src="/logo.svg" alt="" className="h-full w-full object-contain" />
+                <img src="/logo-192.webp" alt="" className="h-full w-full object-contain" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Selorah Health</h1>

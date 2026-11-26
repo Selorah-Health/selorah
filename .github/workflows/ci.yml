@@ -28,20 +28,26 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
 
       - name: Type check
-        run: npx tsc -p frontend/tsconfig.json --noEmit --pretty false
+        run: pnpm --filter @selorah/patient typecheck
 
       - name: Build production bundle
-        run: npm run build
+        run: pnpm --filter @selorah/patient build
 
       - name: Lint report
         continue-on-error: true
-        run: npm run lint --workspace=frontend
+        run: pnpm --filter @selorah/patient lint

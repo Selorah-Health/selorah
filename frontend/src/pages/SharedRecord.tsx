@@ -40,6 +40,7 @@ type SharedRecordItem = {
   date: string;
   content: string;
   file_url: string | null;
+  has_file?: boolean;
 };
 
 type AccessMode = 'gate' | 'full' | 'guest';
@@ -377,7 +378,8 @@ export default function SharedRecord() {
                       })
                     : 'Date not recorded',
                   content: content || 'No text was captured for this document.',
-                  file_url: row.file_url,
+                  file_url: row.file_url || null,
+                  has_file: Boolean(row.has_file || row.file_url),
                 };
               })
               .filter((row: SharedRecordItem) => Boolean(row.id));
@@ -492,12 +494,12 @@ export default function SharedRecord() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 font-sora">
+      <div className="shared-record flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 font-sora">
         <div className="flex flex-col items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-white shadow-lg shadow-blue-500/5">
-            <img src="/logo.svg" alt="Selorah" className="h-8 w-8 object-contain" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white shadow-lg shadow-blue-500/5">
+            <img src="/logo-192.webp" alt="Selorah" className="h-8 w-8 object-contain" />
           </div>
-          <p className="text-sm font-semibold text-[#8A94A6]">Opening secure share...</p>
+          <p className="text-sm font-semibold text-gray-500">Opening secure share...</p>
         </div>
       </div>
     );
@@ -509,37 +511,37 @@ export default function SharedRecord() {
           title: 'This link cannot be opened',
           body: loadError,
           icon: ExclamationTriangleIcon,
-          tone: 'text-amber-500 bg-amber-50 border-amber-200',
+          tone: 'text-amber-600 bg-amber-50 border-amber-200',
         }
       : isRevoked
         ? {
             title: 'Access revoked',
             body: 'The patient revoked this link. Ask for a new secure share if you still need the record.',
             icon: LockClosedIcon,
-            tone: 'text-red-500 bg-red-50 border-red-200',
+            tone: 'text-red-600 bg-red-50 border-red-200',
           }
         : {
             title: 'Access expired',
             body: 'This link reached its time limit. Ask the patient to share a new link.',
             icon: ClockIcon,
-            tone: 'text-red-500 bg-red-50 border-red-200',
+            tone: 'text-red-600 bg-red-50 border-red-200',
           };
     const StateIcon = state.icon;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-4 font-sora sm:p-6">
-        <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-8 text-center shadow-sm sm:p-10">
+      <div className="shared-record flex min-h-screen items-center justify-center bg-[#F8F9FA] p-4 font-sora sm:p-6">
+        <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-10">
           <div
-            className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-lg border ${state.tone}`}
+            className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl border ${state.tone}`}
           >
             <StateIcon className="h-7 w-7" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#101217]">{state.title}</h1>
-          <p className="mt-3 text-sm font-medium leading-relaxed text-[#6B7280]">{state.body}</p>
+          <p className="mt-3 text-sm font-medium leading-relaxed text-gray-500">{state.body}</p>
           <button
             type="button"
             onClick={() => (window.location.href = '/')}
-            className="mt-8 min-h-[48px] w-full rounded-lg bg-[#101217] px-5 text-sm font-semibold text-white transition-colors hover:bg-black"
+            className="mt-8 min-h-[48px] w-full rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
           >
             Back to Selorah
           </button>
@@ -550,29 +552,29 @@ export default function SharedRecord() {
 
   if (accessMode === 'gate') {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] font-sora text-[#101217]">
+      <div className="shared-record min-h-screen bg-[#F8F9FA] font-sora text-[#101217]">
         <div className="mx-auto grid min-h-screen max-w-6xl lg:grid-cols-[0.9fr_1.1fr]">
-          <section className="flex flex-col justify-between border-b border-[#E5E7EB] bg-[#F6F8FA] px-6 py-10 sm:px-10 lg:border-b-0 lg:border-r lg:px-12 lg:py-12">
+          <section className="flex flex-col justify-between border-b border-gray-200 bg-gray-50 px-6 py-10 sm:px-10 lg:border-b-0 lg:border-r lg:px-12 lg:py-12">
             <div>
               <div className="flex items-center gap-3">
-                <img src="/logo.svg" alt="Selorah" className="h-9 w-9 object-contain" />
+                <img src="/logo-192.webp" alt="Selorah" className="h-9 w-9 object-contain" />
                 <div>
                   <p className="text-base font-semibold leading-none">Selorah Health</p>
-                  <p className="mt-1 text-xs font-medium text-[#6B7280]">Secure patient share</p>
+                  <p className="mt-1 text-xs font-medium text-gray-500">Secure patient share</p>
                 </div>
               </div>
 
               <div className="mt-12 flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-white">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-white">
                   {initials}
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-[#6B7280]">Shared with you</p>
+                  <p className="text-xs font-medium text-gray-500">Shared with you</p>
                   <p className="mt-1 text-2xl font-semibold tracking-tight">{patientDisplay}</p>
                 </div>
               </div>
 
-              <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-6 max-w-sm text-sm leading-relaxed text-gray-600">
                 A patient chose to share their medical record with you. Access is time limited and
                 every opening is added to their access log.
               </p>
@@ -584,22 +586,22 @@ export default function SharedRecord() {
                   { icon: LockClosedIcon, text: 'The link is private. Do not forward it' },
                 ].map((item) => (
                   <div key={item.text} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E5E7EB] bg-white text-[#6B7280]">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500">
                       <item.icon className="h-3.5 w-3.5" />
                     </span>
-                    <p className="text-sm leading-relaxed text-[#4B5563]">{item.text}</p>
+                    <p className="text-sm leading-relaxed text-gray-600">{item.text}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563]">
-                <ClockIcon className="h-3.5 w-3.5 text-[#6B7280]" />
+              <span className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                <ClockIcon className="h-3.5 w-3.5 text-gray-500" />
                 {formatTime(timeLeft)} left
               </span>
-              <span className="inline-flex items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563]">
-                <DocumentTextIcon className="h-3.5 w-3.5 text-[#6B7280]" />
+              <span className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                <DocumentTextIcon className="h-3.5 w-3.5 text-gray-500" />
                 {patient?.singleRecord ? 'Single record' : 'Full record'}
               </span>
             </div>
@@ -607,11 +609,11 @@ export default function SharedRecord() {
 
           <section className="flex items-center px-5 py-10 sm:px-10 lg:px-14">
             <div className="w-full">
-              <p className="text-xs font-medium text-[#6B7280]">Before you continue</p>
+              <p className="text-xs font-medium text-gray-500">Before you continue</p>
               <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#101217] sm:text-3xl">
                 Who is viewing this record?
               </h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6B7280]">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-500">
                 The patient will see your name, role, and facility in their access log. This keeps
                 sharing accountable without slowing down care.
               </p>
@@ -624,7 +626,7 @@ export default function SharedRecord() {
                 }}
               >
                 <div>
-                  <span className="mb-2 block text-xs font-medium text-[#4B5563]">Your role</span>
+                  <span className="mb-2 block text-xs font-medium text-gray-600">Your role</span>
                   <div className="flex flex-wrap gap-2">
                     {ROLE_OPTIONS.map((option) => (
                       <button
@@ -633,10 +635,10 @@ export default function SharedRecord() {
                         onClick={() =>
                           setProvider((previous) => ({ ...previous, role: option.id }))
                         }
-                        className={`min-h-[38px] rounded-md border px-3 text-xs font-medium transition-colors ${
+                        className={`min-h-[38px] rounded-lg border px-3 text-xs font-medium transition-colors ${
                           provider.role === option.id
                             ? 'border-primary bg-primary/5 text-primary'
-                            : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F6F8FA]'
+                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         {option.label}
@@ -647,7 +649,7 @@ export default function SharedRecord() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
+                    <span className="mb-1.5 block text-xs font-medium text-gray-600">
                       Full name
                     </span>
                     <input
@@ -657,12 +659,12 @@ export default function SharedRecord() {
                       }
                       placeholder="Dr. Ada Okafor"
                       autoComplete="name"
-                      className="min-h-[44px] w-full rounded-md border border-[#E5E7EB] bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-[#A7B0C0] focus:border-primary focus:ring-2 focus:ring-primary/15"
+                      className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/15"
                     />
                   </label>
 
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
+                    <span className="mb-1.5 block text-xs font-medium text-gray-600">
                       License or staff number
                     </span>
                     <input
@@ -672,14 +674,14 @@ export default function SharedRecord() {
                       }
                       placeholder="MDCN / staff ID"
                       autoComplete="off"
-                      className="min-h-[44px] w-full rounded-md border border-[#E5E7EB] bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-[#A7B0C0] focus:border-primary focus:ring-2 focus:ring-primary/15"
+                      className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/15"
                     />
                   </label>
                 </div>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
-                    Facility <span className="font-normal text-[#8A94A6]">(optional)</span>
+                  <span className="mb-1.5 block text-xs font-medium text-gray-600">
+                    Facility <span className="font-normal text-gray-500">(optional)</span>
                   </span>
                   <input
                     value={provider.facility}
@@ -688,12 +690,12 @@ export default function SharedRecord() {
                     }
                     placeholder="Hospital or clinic name"
                     autoComplete="organization"
-                    className="min-h-[44px] w-full rounded-md border border-[#E5E7EB] bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-[#A7B0C0] focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm text-[#101217] outline-none transition-colors placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
                 </label>
 
                 {accessError && (
-                  <p className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-700">
+                  <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-700">
                     <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
                     {accessError}
                   </p>
@@ -702,7 +704,7 @@ export default function SharedRecord() {
                 <button
                   type="submit"
                   disabled={loggingAccess}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-none bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
                 >
                   {loggingAccess ? 'Opening record...' : 'Open patient record'}
                   {!loggingAccess && <ChevronRightIcon className="h-4 w-4" />}
@@ -710,21 +712,21 @@ export default function SharedRecord() {
               </form>
 
               <div className="my-6 flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#E5E7EB]" />
-                <span className="text-xs text-[#8A94A6]">or</span>
-                <div className="h-px flex-1 bg-[#E5E7EB]" />
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-xs text-gray-500">or</span>
+                <div className="h-px flex-1 bg-white/10" />
               </div>
 
               <button
                 type="button"
                 onClick={() => void openRecord('guest')}
                 disabled={loggingAccess}
-                className="min-h-[44px] w-full rounded-md border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA] hover:text-[#101217] disabled:opacity-60"
+                className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50 hover:text-[#101217] disabled:opacity-60"
               >
                 Continue with emergency preview
               </button>
 
-              <p className="mt-4 text-center text-xs leading-relaxed text-[#8A94A6]">
+              <p className="mt-4 text-center text-xs leading-relaxed text-gray-500">
                 Emergency preview shows blood group, genotype, allergies, and emergency contacts
                 only. Clinical history stays hidden.
               </p>
@@ -736,19 +738,19 @@ export default function SharedRecord() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] font-sora text-[#101217] print:bg-white">
-      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/85 backdrop-blur-xl print:hidden">
+    <div className="shared-record min-h-screen bg-[#F8F9FA] font-sora text-[#101217] print:bg-white">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/85 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <img src="/logo.svg" alt="Selorah" className="h-8 w-8 shrink-0 object-contain" />
+            <img src="/logo-192.webp" alt="Selorah" className="h-8 w-8 shrink-0 object-contain" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold leading-none text-[#101217]">
                 Selorah Health
               </p>
-              <p className="mt-1 text-xs font-medium text-[#6B7280]">Shared access</p>
+              <p className="mt-1 text-xs font-medium text-gray-500">Shared access</p>
             </div>
-            <span className="ml-1 hidden items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#6B7280] sm:inline-flex">
-              <ClockIcon className="h-3.5 w-3.5 text-[#6B7280]" />
+            <span className="ml-1 hidden items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500 sm:inline-flex">
+              <ClockIcon className="h-3.5 w-3.5 text-gray-500" />
               {formatTime(timeLeft)} left
             </span>
           </div>
@@ -758,7 +760,7 @@ export default function SharedRecord() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3.5 text-[11px] font-semibold text-[#4B5563] transition-colors hover:border-[#D5DCE8] hover:text-[#101217] sm:px-4"
+              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 text-[11px] font-semibold text-gray-600 transition-colors hover:border-gray-300 hover:text-[#101217] sm:px-4"
             >
               <PrinterIcon className="h-4 w-4" />
               <span className="hidden sm:inline">Print</span>
@@ -767,7 +769,7 @@ export default function SharedRecord() {
               <button
                 type="button"
                 onClick={() => setShowVisitReportModal(true)}
-                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md bg-primary px-3.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover sm:px-4"
+                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-primary px-3.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover sm:px-4"
               >
                 <DocumentPlusIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">Add visit report</span>
@@ -780,11 +782,11 @@ export default function SharedRecord() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:px-0 print:py-0">
         {isGuest && (
-          <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <div>
-                <p className="text-sm font-semibold text-amber-900">Emergency preview only</p>
+                <p className="text-sm font-semibold text-amber-800">Emergency preview only</p>
                 <p className="mt-0.5 text-xs font-medium leading-relaxed text-amber-700">
                   Clinical history is hidden. Confirm your provider details to open the full record.
                 </p>
@@ -793,20 +795,20 @@ export default function SharedRecord() {
             <button
               type="button"
               onClick={() => setAccessMode('gate')}
-              className="min-h-[40px] shrink-0 rounded-md bg-amber-500 px-4 text-[11px] font-semibold text-white transition-colors hover:bg-amber-600"
+              className="min-h-[40px] shrink-0 rounded-lg bg-amber-500 px-4 text-[11px] font-semibold text-white transition-colors hover:bg-amber-600"
             >
               Open full record
             </button>
           </div>
         )}
 
-        <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm">
-          <div className="h-20 border-b border-[#E5E7EB] bg-[#F6F8FA]" />
+        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="h-20 border-b border-gray-200 bg-gray-50" />
 
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex min-w-0 items-end gap-4">
-                <div className="relative z-10 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-primary text-2xl font-semibold text-white sm:h-24 sm:w-24 sm:text-3xl">
+                <div className="relative z-10 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-[#F8F9FA] bg-primary text-2xl font-semibold text-white sm:h-24 sm:w-24 sm:text-3xl">
                   {patient?.avatarUrl ? (
                     <img
                       src={patient.avatarUrl}
@@ -823,12 +825,12 @@ export default function SharedRecord() {
                       {patient?.full_name}
                     </h1>
                     {patient?.singleRecord && (
-                      <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                      <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
                         Single record
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-xs font-medium text-[#8A94A6]">
+                  <p className="mt-1 truncate text-xs font-medium text-gray-500">
                     Patient ID {patient?.patientId}
                   </p>
                 </div>
@@ -837,9 +839,9 @@ export default function SharedRecord() {
               <div className="flex w-full flex-col gap-2 pb-1 sm:w-auto sm:items-end">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
                       accessLogged
-                        ? 'border-green-200 bg-green-50 text-green-700'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         : 'border-amber-200 bg-amber-50 text-amber-700'
                     }`}
                   >
@@ -850,8 +852,8 @@ export default function SharedRecord() {
                     )}
                     {accessLogged ? 'Access logged' : 'Session not logged'}
                   </span>
-                  <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#6B7280]">
-                    <UserIcon className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
+                  <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500">
+                    <UserIcon className="h-3.5 w-3.5 shrink-0 text-gray-500" />
                     <span className="truncate">
                       {accessMode === 'guest'
                         ? 'Guest preview'
@@ -879,8 +881,8 @@ export default function SharedRecord() {
                   tone: 'text-[#101217]',
                 },
               ].map((item) => (
-                <div key={item.label} className="rounded-lg bg-[#F6F8FA] px-4 py-3">
-                  <p className="text-xs font-medium text-[#6B7280]">
+                <div key={item.label} className="rounded-xl bg-gray-50 px-4 py-3">
+                  <p className="text-xs font-medium text-gray-500">
                     {item.label}
                   </p>
                   <p className={`mt-1 text-base font-semibold ${item.tone}`}>{item.value}</p>
@@ -889,10 +891,10 @@ export default function SharedRecord() {
             </div>
 
             {patient?.allergies?.length > 0 && (
-              <div className="mt-4 flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="mt-4 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
-                  <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-red-500" />
-                  <p className="text-xs font-semibold text-red-600">
+                  <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-red-600" />
+                  <p className="text-xs font-semibold text-red-700">
                     Allergy alert
                   </p>
                 </div>
@@ -900,7 +902,7 @@ export default function SharedRecord() {
                   {patient.allergies.map((allergy: string) => (
                     <span
                       key={allergy}
-                      className="rounded-md border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-600"
+                      className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700"
                     >
                       {allergy}
                     </span>
@@ -914,50 +916,50 @@ export default function SharedRecord() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             {isGuest ? (
-              <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 text-center shadow-sm sm:p-10">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <section className="rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm sm:p-10">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <LockClosedIcon className="h-6 w-6" />
                 </div>
                 <h2 className="mt-4 text-xl font-semibold tracking-tight text-[#101217]">
                   Clinical history is hidden
                 </h2>
-                <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-[#6B7280]">
+                <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-gray-500">
                   Confirm your provider details to view lab results, imaging, prescriptions, and
                   visit reports.
                 </p>
                 <button
                   type="button"
                   onClick={() => setAccessMode('gate')}
-                  className="mt-6 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover"
+                  className="mt-6 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover"
                 >
                   Open full record
                   <ChevronRightIcon className="h-4 w-4" />
                 </button>
               </section>
             ) : (
-              <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm sm:p-7">
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="text-lg font-semibold tracking-tight text-[#101217]">
                       Clinical records
                     </h2>
-                    <p className="mt-1 text-xs font-medium text-[#8A94A6]">
+                    <p className="mt-1 text-xs font-medium text-gray-500">
                       {filteredRecords.length} of {records.length} records
                     </p>
                   </div>
 
                   <label className="relative block w-full sm:w-64">
-                    <MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A7B0C0]" />
+                    <MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                     <input
                       value={recordQuery}
                       onChange={(event) => setRecordQuery(event.target.value)}
                       placeholder="Search records"
-                      className="min-h-[42px] w-full rounded-md border border-[#E5E7EB] bg-[#F6F8FA] pl-10 pr-4 text-sm text-[#101217] outline-none transition-colors placeholder:text-[#A7B0C0] focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
+                      className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-gray-50 pl-10 pr-4 text-sm text-[#101217] outline-none transition-colors placeholder:text-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                   </label>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1.5 rounded-lg bg-[#F6F8FA] p-1.5">
+                <div className="mt-4 flex flex-wrap gap-1.5 rounded-xl bg-gray-50 p-1.5">
                   {[
                     { id: 'all', label: 'All' },
                     { id: 'lab', label: 'Labs' },
@@ -969,10 +971,10 @@ export default function SharedRecord() {
                       key={category.id}
                       type="button"
                       onClick={() => setActiveCategory(category.id as 'all' | RecordCategory)}
-                      className={`min-h-[34px] flex-1 rounded-md px-2 text-xs font-medium transition-all ${
+                      className={`min-h-[34px] flex-1 rounded-lg px-2 text-xs font-medium transition-all ${
                         activeCategory === category.id
                           ? 'bg-white text-[#101217] shadow-sm'
-                          : 'text-[#8A94A6] hover:text-[#4B5563]'
+                          : 'text-gray-500 hover:text-gray-600'
                       }`}
                     >
                       {category.label}
@@ -982,10 +984,10 @@ export default function SharedRecord() {
 
                 <div className="mt-5 space-y-3">
                   {filteredRecords.length === 0 && (
-                    <div className="rounded-lg border border-dashed border-[#E5E7EB] px-5 py-10 text-center">
-                      <DocumentTextIcon className="mx-auto h-7 w-7 text-[#C4CBD6]" />
-                      <p className="mt-3 text-sm font-semibold text-[#6B7280]">No records to show</p>
-                      <p className="mt-1 text-xs font-medium text-[#8A94A6]">
+                    <div className="rounded-xl border border-dashed border-gray-200 px-5 py-10 text-center">
+                      <DocumentTextIcon className="mx-auto h-7 w-7 text-gray-400" />
+                      <p className="mt-3 text-sm font-semibold text-gray-500">No records to show</p>
+                      <p className="mt-1 text-xs font-medium text-gray-500">
                         {recordQuery
                           ? 'Try a different search term or category.'
                           : 'This patient has not added a record in this category yet.'}
@@ -999,10 +1001,10 @@ export default function SharedRecord() {
                     return (
                       <article
                         key={record.id}
-                        className="group rounded-lg border border-[#E5E7EB] bg-white p-4 transition-all hover:border-primary/25 hover:shadow-sm sm:p-5"
+                        className="group rounded-xl border border-gray-200 bg-white p-4 transition-all hover:border-primary/25 hover:shadow-sm sm:p-5"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <Icon className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1010,21 +1012,21 @@ export default function SharedRecord() {
                               <h3 className="font-semibold leading-snug text-[#101217]">
                                 {record.title}
                               </h3>
-                              <span className="shrink-0 text-xs font-medium text-[#8A94A6]">
+                              <span className="shrink-0 text-xs font-medium text-gray-500">
                                 {record.date}
                               </span>
                             </div>
 
-                            <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-[#6B7280]">
+                            <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-gray-500">
                               {record.content}
                             </p>
 
                             <div className="mt-3 flex flex-wrap items-center gap-2">
-                              <span className="rounded-md bg-[#F6F8FA] px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+                              <span className="rounded-lg bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-500">
                                 {record.facility}
                               </span>
                               {record.doctor && record.doctor !== 'Not recorded' && (
-                                <span className="rounded-md bg-[#F6F8FA] px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+                                <span className="rounded-lg bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-500">
                                   {record.doctor}
                                 </span>
                               )}
@@ -1039,6 +1041,11 @@ export default function SharedRecord() {
                                   <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
                                 </a>
                               )}
+                              {!record.file_url && record.has_file && (
+                                <span className="ml-auto text-[11px] font-semibold text-gray-500">
+                                  Document attached
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -1051,9 +1058,9 @@ export default function SharedRecord() {
           </div>
 
           <aside className="space-y-5">
-            <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[#101217]">
-                <HeartIcon className="h-4 w-4 text-[#6B7280]" />
+                <HeartIcon className="h-4 w-4 text-gray-500" />
                 Physical vitals
               </h2>
               <div className="mt-4 grid grid-cols-2 gap-3">
@@ -1063,8 +1070,8 @@ export default function SharedRecord() {
                   { label: 'Blood group', value: patient?.bloodGroup },
                   { label: 'Genotype', value: patient?.genotype },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-xl bg-[#F6F8FA] px-3 py-2.5">
-                    <p className="text-xs font-medium text-[#6B7280]">
+                  <div key={item.label} className="rounded-2xl bg-gray-50 px-3 py-2.5">
+                    <p className="text-xs font-medium text-gray-500">
                       {item.label}
                     </p>
                     <p className="mt-1 truncate text-sm font-semibold text-[#101217]">{item.value}</p>
@@ -1073,9 +1080,9 @@ export default function SharedRecord() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[#101217]">
-                <ExclamationTriangleIcon className="h-4 w-4 text-red-500" />
+                <ExclamationTriangleIcon className="h-4 w-4 text-red-600" />
                 Allergies
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -1083,18 +1090,18 @@ export default function SharedRecord() {
                   patient.allergies.map((allergy: string) => (
                     <span
                       key={allergy}
-                      className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-600"
+                      className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-700"
                     >
                       {allergy}
                     </span>
                   ))
                 ) : (
-                  <p className="text-xs font-medium text-[#8A94A6]">None recorded</p>
+                  <p className="text-xs font-medium text-gray-500">None recorded</p>
                 )}
               </div>
             </section>
 
-            <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[#101217]">
                 <UserPlusIcon className="h-4 w-4" />
                 Emergency contacts
@@ -1104,12 +1111,12 @@ export default function SharedRecord() {
                   patient.emergencyContacts.map((contact: any, index: number) => (
                     <div
                       key={`${contact.name}-${index}`}
-                      className="rounded-xl border-l-2 border-primary bg-[#F6F8FA] px-3 py-2.5"
+                      className="rounded-2xl border-l-2 border-primary bg-gray-50 px-3 py-2.5"
                     >
                       <p className="text-xs font-semibold text-[#101217]">
                         {contact.name || 'Contact'}
                       </p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-[#8A94A6]">
+                      <p className="mt-0.5 text-[10px] font-semibold text-gray-500">
                         {contact.relationship}
                       </p>
                       {contact.phone && (
@@ -1124,31 +1131,31 @@ export default function SharedRecord() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs font-medium text-[#8A94A6]">None recorded</p>
+                  <p className="text-xs font-medium text-gray-500">None recorded</p>
                 )}
               </div>
             </section>
 
             {!isGuest && (
-              <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-[#101217]">
                   <ClipboardDocumentListIcon className="h-4 w-4" />
                   Medical history
                 </h2>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <p className="text-xs font-medium text-[#6B7280]">
+                    <p className="text-xs font-medium text-gray-500">
                       Family history
                     </p>
-                    <p className="mt-1 text-xs font-medium leading-relaxed text-[#4B5563]">
+                    <p className="mt-1 text-xs font-medium leading-relaxed text-gray-600">
                       {patient?.familyHistory}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-[#6B7280]">
+                    <p className="text-xs font-medium text-gray-500">
                       Medication history
                     </p>
-                    <p className="mt-1 text-xs font-medium leading-relaxed text-[#4B5563]">
+                    <p className="mt-1 text-xs font-medium leading-relaxed text-gray-600">
                       {patient?.medicationHistory}
                     </p>
                   </div>
@@ -1159,12 +1166,12 @@ export default function SharedRecord() {
         </div>
 
         <footer className="pb-8 print:hidden">
-          <div className="flex flex-col items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white px-5 py-4 text-center sm:flex-row sm:text-left">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
-              <ShieldCheckIcon className="h-4 w-4 text-green-500" />
+          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-4 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
+              <ShieldCheckIcon className="h-4 w-4 text-emerald-600" />
               Encrypted share, audited access
             </div>
-            <p className="text-[10px] font-medium text-[#8A94A6]">
+            <p className="text-[10px] font-medium text-gray-500">
               Powered by Selorah Health. The patient can revoke this link at any time.
             </p>
           </div>
@@ -1178,8 +1185,8 @@ export default function SharedRecord() {
           aria-modal="true"
           aria-labelledby="visit-report-title"
         >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-xl bg-white shadow-lg sm:rounded-xl">
-            <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-[#E5E7EB] bg-white/95 px-5 py-4 backdrop-blur sm:px-7 sm:py-5">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-xl bg-white shadow-lg sm:rounded-2xl">
+            <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-gray-200 bg-white/95 px-5 py-4 backdrop-blur sm:px-7 sm:py-5">
               <div>
                 <h2
                   id="visit-report-title"
@@ -1187,7 +1194,7 @@ export default function SharedRecord() {
                 >
                   Add visit report
                 </h2>
-                <p className="mt-0.5 text-xs font-medium text-[#8A94A6]">
+                <p className="mt-0.5 text-xs font-medium text-gray-500">
                   Saved to {patient?.first_name || 'the patient'}&apos;s record after you submit.
                 </p>
               </div>
@@ -1195,7 +1202,7 @@ export default function SharedRecord() {
                 type="button"
                 onClick={() => setShowVisitReportModal(false)}
                 aria-label="Close"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F6F8FA] text-[#8A94A6] transition-colors hover:bg-[#F6F8FA]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-500 transition-colors hover:bg-gray-50"
               >
                 <XMarkIcon className="h-4 w-4" />
               </button>
@@ -1204,31 +1211,31 @@ export default function SharedRecord() {
             <div className="space-y-4 px-5 py-5 sm:px-7 sm:py-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
+                  <span className="mb-1.5 block text-xs font-medium text-gray-600">
                     Facility
                   </span>
                   <input
                     value={visitFacility}
                     onChange={(event) => setVisitFacility(event.target.value)}
                     placeholder={provider.facility || 'Hospital or clinic'}
-                    className="min-h-[46px] w-full rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-[#A7B0C0] focus:border-primary"
+                    className="min-h-[46px] w-full rounded-2xl border border-gray-200 bg-white px-4 text-sm font-semibold text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-gray-400 focus:border-primary"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
+                  <span className="mb-1.5 block text-xs font-medium text-gray-600">
                     Doctor or clinician
                   </span>
                   <input
                     value={visitDoctor}
                     onChange={(event) => setVisitDoctor(event.target.value)}
                     placeholder={provider.name || 'Name of the clinician'}
-                    className="min-h-[46px] w-full rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-[#A7B0C0] focus:border-primary"
+                    className="min-h-[46px] w-full rounded-2xl border border-gray-200 bg-white px-4 text-sm font-semibold text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-gray-400 focus:border-primary"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-[#4B5563]">
+                <span className="mb-1.5 block text-xs font-medium text-gray-600">
                   Observations and notes
                 </span>
                 <textarea
@@ -1236,22 +1243,22 @@ export default function SharedRecord() {
                   onChange={(event) => setVisitNotes(event.target.value)}
                   placeholder="Diagnosis, observations, treatment, and follow up."
                   rows={7}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-sm font-medium leading-relaxed text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-[#A7B0C0] focus:border-primary"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium leading-relaxed text-[#101217] outline-none transition-colors placeholder:font-medium placeholder:text-gray-400 focus:border-primary"
                 />
               </label>
 
-              <p className="flex items-start gap-2 rounded-xl bg-[#F6F8FA] px-3 py-2.5 text-[10px] font-medium leading-relaxed text-[#6B7280]">
+              <p className="flex items-start gap-2 rounded-2xl bg-gray-50 px-3 py-2.5 text-[10px] font-medium leading-relaxed text-gray-500">
                 <ShieldCheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                 This report is added to the patient&apos;s medical record and appears in their
                 access history.
               </p>
             </div>
 
-            <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-[#E5E7EB] bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end sm:px-7">
+            <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-gray-200 bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end sm:px-7">
               <button
                 type="button"
                 onClick={() => setShowVisitReportModal(false)}
-                className="min-h-[46px] rounded-xl border border-[#E5E7EB] px-5 text-sm font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
+                className="min-h-[46px] rounded-2xl border border-gray-200 px-5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50"
               >
                 Cancel
               </button>
@@ -1305,7 +1312,8 @@ export default function SharedRecord() {
                             })
                           : new Date().toLocaleDateString(),
                         content: visitNotes.trim(),
-                        file_url: saved.file_url,
+                        file_url: saved.file_url || null,
+                        has_file: Boolean(saved.file_url),
                       },
                       ...previous,
                     ]);
@@ -1324,7 +1332,7 @@ export default function SharedRecord() {
                   }
                 }}
                 disabled={submittingReport}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-60"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-60"
               >
                 {submittingReport ? 'Saving...' : 'Submit report'}
                 {!submittingReport && <ChevronRightIcon className="h-4 w-4" />}

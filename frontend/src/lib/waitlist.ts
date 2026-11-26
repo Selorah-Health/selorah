@@ -40,3 +40,10 @@ export function nextTenWaitlistCount(total?: number | null) {
 export function waitlistProofLabel(total?: number | null) {
   return `${nextTenWaitlistCount(total).toLocaleString()}+`;
 }
+
+export const WAITLIST_UPDATED_EVENT = 'selorah:waitlist-updated';
+
+export function notifyWaitlistUpdated() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(WAITLIST_UPDATED_EVENT));
+}

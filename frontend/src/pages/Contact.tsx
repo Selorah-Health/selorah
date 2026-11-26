@@ -22,6 +22,7 @@ const TOPICS = [
   'General question',
   'Patient support',
   'Hospital or clinic',
+  'Institutional demo',
   'Investment or partnership',
   'Research partnership',
   'Insurance partnership',
@@ -32,6 +33,7 @@ const TOPICS = [
 
 const FOUNDER_TOPICS = new Set([
   'Hospital or clinic',
+  'Institutional demo',
   'Investment or partnership',
   'Research partnership',
   'Insurance partnership',
@@ -70,7 +72,9 @@ export default function Contact() {
         ? 'a research partnership'
         : requestedRole === 'insurer'
           ? 'an insurance partnership'
-          : '';
+          : requestedRole === 'institution'
+            ? 'an institutional demo'
+            : '';
 
   const recipient = FOUNDER_TOPICS.has(form.topic)
     ? contact.founderEmail

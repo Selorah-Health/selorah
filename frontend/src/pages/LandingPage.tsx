@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRightIcon,
-  ArrowUpRightIcon,
+  BeakerIcon,
+  BuildingOffice2Icon,
   CheckCircleIcon,
+  ClockIcon,
   DocumentTextIcon,
   FolderOpenIcon,
   HandRaisedIcon,
-  HeartIcon,
   LockClosedIcon,
   MinusIcon,
   NoSymbolIcon,
@@ -22,31 +24,39 @@ import SEOTitle from '../components/SEOTitle';
 import CTAButton from '../components/CTAButton';
 import WaitlistProof from '../components/WaitlistProof';
 import MotionProvider from '../components/MotionProvider';
+import DeferredVideo from '../components/landing/DeferredVideo';
 import Reveal from '../components/landing/Reveal';
 import RoleSolutionsSection from '../components/landing/RoleSolutionsSection';
-import TrustSecuritySection from '../components/landing/TrustSecuritySection';
 import BlogTeaserSection from '../components/landing/BlogTeaserSection';
 import ProductPreviewSection from '../components/landing/ProductPreviewSection';
 import CareTeamsSection from '../components/landing/CareTeamsSection';
 import WhatHappensNext from '../components/landing/WhatHappensNext';
+import InstitutionalValueSection from '../components/landing/InstitutionalValueSection';
+import LandingPricingSection from '../components/landing/LandingPricingSection';
 import { AdSlot, PartnerBand } from '../components/landing/AdSections';
 import { useSiteContent } from '../contexts/SiteContentContext';
+import { ANNOUNCEMENT_DISCLAIMER } from '../lib/siteContent';
 
-const PROBLEM_CARDS = [
+const PROBLEM_ITEMS = [
   {
-    title: 'Records do not move with patients',
-    body: 'Your history stays in the filing cabinet of the last hospital you visited. Move city or change clinic and you are a stranger again.',
+    text: 'Patients start from zero at every new hospital',
     icon: FolderOpenIcon,
   },
   {
-    title: 'Doctors treating patients with incomplete information',
-    body: 'Without a portable record, providers repeat tests or delay care when minutes matter most. Context is lost at every handoff.',
+    text: 'Doctors treat with incomplete information',
     icon: UserGroupIcon,
   },
   {
-    title: 'Pregnant women pay a higher price',
-    body: 'Critical history is scattered across cards and folders. Missed context during pregnancy can cost lives and money.',
-    icon: HeartIcon,
+    text: 'Hospitals waste time and money on repeated tests',
+    icon: BuildingOffice2Icon,
+  },
+  {
+    text: 'Insurers face delayed or incomplete claims',
+    icon: ShieldCheckIcon,
+  },
+  {
+    text: 'Researchers struggle to get clean, consented African data',
+    icon: BeakerIcon,
   },
 ];
 
@@ -54,47 +64,49 @@ const HOW_STEPS = [
   {
     n: '01',
     title: 'Save your records',
-    body: 'Keep key history in one place on your phone, not scattered across hospital counters.',
+    body: 'Patient saves records in their encrypted vault.',
     icon: DocumentTextIcon,
-    detailTitle: 'Encrypted vault',
-    detailBody:
-      'Upload lab results, scans, prescriptions, and visit notes. Everything is encrypted before it leaves your device.',
   },
   {
     n: '02',
     title: 'Share with a code',
-    body: 'When a clinic needs access, you show a time-limited code or link. Only what you allow.',
+    body: 'Patient shares a time-limited QR code or link.',
     icon: QrCodeIcon,
-    detailTitle: 'Generate a QR code',
-    detailBody:
-      'A clinician scans your code and sees only the records you selected, for a window you set.',
   },
   {
     n: '03',
+    title: 'Approve the audience',
+    body: 'Hospital, insurer, or researcher sees only what was approved.',
+    icon: UserGroupIcon,
+  },
+  {
+    n: '04',
     title: 'Revoke anytime',
-    body: 'Access ends when you say so. Your story does not live on their desk forever.',
+    body: 'Patient can revoke access at any time.',
     icon: HandRaisedIcon,
-    detailTitle: 'Instant revoke',
-    detailBody:
-      'One tap ends access. The audit log stays, so you always know who saw what and when.',
   },
 ];
 
 const OWNERSHIP_CARDS = [
   {
-    title: 'You control access',
-    body: 'Share with a clinic for a limited time. When you revoke, access stops.',
-    icon: LockClosedIcon,
+    title: 'Time-bound, purpose-specific sharing',
+    icon: ClockIcon,
   },
   {
-    title: 'Not for sale',
-    body: 'We do not sell your health information. Privacy is part of the product.',
+    title: 'Instant revoke',
+    icon: HandRaisedIcon,
+  },
+  {
+    title: 'Full access log',
+    icon: DocumentTextIcon,
+  },
+  {
+    title: 'We never sell patient data',
     icon: NoSymbolIcon,
   },
   {
-    title: 'Why now',
-    body: 'Paper folders still decide care for millions. Digital ownership should not wait another decade.',
-    icon: ShieldCheckIcon,
+    title: 'Encrypted in transit and at rest',
+    icon: LockClosedIcon,
   },
 ];
 
@@ -131,73 +143,43 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 function ProblemSection() {
-  const [active, setActive] = useState(1);
-
   return (
     <section
       id="product"
       className="scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-20 md:py-24 lg:px-10"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="mb-10 max-w-3xl sm:mb-14">
-          <Eyebrow>The problem</Eyebrow>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#101217] sm:text-4xl md:text-[2.75rem]">
-            Patients always start from zero at a new hospital.
-          </h2>
-          <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-gray-500 sm:text-base">
-            The records exist. They just never travel with the person who needs them.
-          </p>
-        </div>
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div>
+            <Eyebrow>The current system is broken</Eyebrow>
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#101217] sm:text-4xl md:text-[2.75rem]">
+              Everyone loses when records don't move.
+            </h2>
+          </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {PROBLEM_CARDS.map((card, index) => {
-            const Icon = card.icon;
-            const isActive = active === index;
-            return (
-              <button
-                key={card.title}
-                type="button"
-                onClick={() => setActive(index)}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                aria-pressed={isActive}
-                className={`group relative flex flex-col overflow-hidden rounded-none border p-6 text-left transition-all duration-300 sm:p-7 ${
-                  isActive
-                    ? 'border-primary bg-primary text-white shadow-xl shadow-primary/20'
-                    : 'border-gray-100 bg-[#F8F9FA] text-[#101217] hover:border-primary/30'
-                }`}
-              >
-                <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-none transition-colors ${
-                    isActive ? 'bg-white/15 text-white' : 'bg-white text-primary shadow-sm'
-                  }`}
+          <ul className="border-t border-[#E5E7EB]">
+            {PROBLEM_ITEMS.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <li
+                  key={item.text}
+                  className="flex items-start gap-4 border-b border-[#E5E7EB] py-4 sm:py-5"
                 >
-                  <Icon className="h-5 w-5" strokeWidth={1.7} />
-                </span>
-                <h3
-                  className={`mt-5 text-lg font-bold leading-snug ${
-                    isActive ? 'text-white' : 'text-[#101217]'
-                  }`}
-                >
-                  {card.title}
-                </h3>
-                <p
-                  className={`mt-2.5 text-sm leading-relaxed ${
-                    isActive ? 'text-white/80' : 'text-gray-500'
-                  }`}
-                >
-                  {card.body}
-                </p>
-                <span
-                  className={`mt-5 text-[10px] font-black uppercase tracking-[0.16em] ${
-                    isActive ? 'text-white/60' : 'text-gray-300'
-                  }`}
-                >
-                  0{index + 1}
-                </span>
-              </button>
-            );
-          })}
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F8F9FA] text-primary">
+                    <Icon className="h-4 w-4" strokeWidth={1.8} />
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-start justify-between gap-4">
+                    <span className="text-sm font-medium leading-relaxed text-[#101217] sm:text-base">
+                      {item.text}
+                    </span>
+                    <span className="hidden text-[10px] font-black uppercase tracking-[0.16em] text-gray-300 sm:block">
+                      0{index + 1}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>
@@ -205,101 +187,41 @@ function ProblemSection() {
 }
 
 function HowItWorksSection() {
-  const [hovered, setHovered] = useState<number | null>(null);
-
   return (
-    <section id="how-it-works" className="scroll-mt-24">
-      <div className="bg-white px-5 pb-8 pt-16 sm:px-8 sm:pt-20 md:pt-24 lg:px-10">
-        <div className="mx-auto max-w-6xl">
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 bg-[var(--background)] px-5 py-16 sm:px-8 sm:py-20 md:py-24 lg:px-10"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
           <Eyebrow>How it works</Eyebrow>
           <h2 className="text-3xl font-bold tracking-tight text-[#101217] sm:text-4xl md:text-[2.75rem]">
-            THREE STEPS.
-            <br />
-            <span className="text-primary">YOU STAY IN CONTROL.</span>
+            The patient stays in control at every step.
           </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#6B7280] sm:text-lg">
+            Selorah gives people a simple way to keep their medical records together and share
+            them securely with healthcare providers when needed.
+          </p>
         </div>
-      </div>
 
-      <div className="bg-[var(--background)] px-5 pb-16 pt-4 sm:px-8 sm:pb-20 md:pb-24 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          <div className="relative flex flex-col">
-            {HOW_STEPS.map((step, index) => {
-              const Icon = step.icon;
-              const isHovered = hovered === index;
-              return (
-                <div
-                  key={step.n}
-                  className="relative"
-                  onMouseEnter={() => setHovered(index)}
-                  onMouseLeave={() => setHovered(null)}
-                >
-                  <div
-                    className={`relative z-10 flex flex-col gap-3 rounded-none px-4 py-5 transition-all duration-300 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-6 ${
-                      isHovered
-                        ? 'border-transparent bg-[#020924] text-white shadow-xl'
-                        : 'border-b border-[var(--border)] bg-transparent text-[#101217]'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-                      <span
-                        className={`w-8 shrink-0 text-lg font-bold tracking-tight sm:text-xl ${
-                          isHovered ? 'text-white/40' : 'text-gray-400'
-                        }`}
-                      >
-                        {step.n}
-                      </span>
-                      <h3 className="truncate text-lg font-bold sm:text-xl">{step.title}</h3>
-                    </div>
-
-                    <p
-                      className={`text-sm leading-relaxed sm:hidden ${
-                        isHovered ? 'text-white/70' : 'text-gray-500'
-                      }`}
-                    >
-                      {step.detailBody}
-                    </p>
-
-                    <div
-                      className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 sm:flex ${
-                        isHovered ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500'
-                      }`}
-                    >
-                      <ArrowUpRightIcon className="h-4 w-4" strokeWidth={2.5} />
-                    </div>
-                  </div>
-
-                  <div
-                    className={`pointer-events-none absolute left-1/2 top-1/2 z-30 hidden w-[400px] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 sm:block ${
-                      isHovered ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-hidden rounded-none border border-gray-100 bg-white shadow-2xl">
-                      <div className="flex items-center gap-1.5 border-b border-gray-100 bg-gray-50 px-4 py-2.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
-                      </div>
-                      <div className="grid min-h-[140px] grid-cols-2">
-                        <div className="flex flex-col items-center justify-center gap-2.5 bg-primary/10 p-5">
-                          <div className="flex h-14 w-14 items-center justify-center rounded-none bg-primary">
-                            <Icon className="h-7 w-7 text-white" />
-                          </div>
-                          <p className="text-center text-sm font-bold leading-tight text-primary">
-                            {step.detailTitle}
-                          </p>
-                        </div>
-                        <div className="flex flex-col justify-center p-5">
-                          <p className="text-xs leading-relaxed text-gray-600 sm:text-sm">
-                            {step.detailBody}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_STEPS.map((step) => {
+            const Icon = step.icon;
+            return (
+              <div key={step.n} className="border border-[#E5E7EB] bg-white p-5 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center border border-[#E5E7EB] bg-[#F8F9FA] text-primary">
+                    <Icon className="h-5 w-5" strokeWidth={1.8} />
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-gray-300">
+                    {step.n}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <h3 className="mt-5 text-base font-bold text-[#101217]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">{step.body}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -307,65 +229,47 @@ function HowItWorksSection() {
 }
 
 function OwnershipSection() {
-  const [hovered, setHovered] = useState<number | null>(null);
   const { content } = useSiteContent();
   const section = content.ownership;
 
   if (!section.enabled) return null;
 
   return (
-    <section
-      id="ownership"
-      className="scroll-mt-24 bg-[#020924] px-5 py-16 text-white sm:px-8 sm:py-20 md:py-24 lg:px-10"
-    >
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-12 flex flex-col justify-between gap-6 sm:mb-16 md:flex-row md:items-end">
-          <div>
+    <>
+      <span id="security" className="block scroll-mt-24" aria-hidden />
+      <section
+        id="ownership"
+        className="scroll-mt-24 bg-[#020924] px-5 py-16 text-white sm:px-8 sm:py-20 md:py-24 lg:px-10"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 max-w-3xl">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
               {section.eyebrow}
             </p>
-            <h2 className="max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem]">
+            <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem]">
               {section.title}
             </h2>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">
+              {section.body}
+            </p>
           </div>
-          <p className="max-w-sm text-base leading-relaxed text-white/50 sm:text-lg">
-            {section.body}
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {OWNERSHIP_CARDS.map((card, index) => {
-            const Icon = card.icon;
-            const isHovered = hovered === index;
-            return (
-              <div
-                key={card.title}
-                onMouseEnter={() => setHovered(index)}
-                onMouseLeave={() => setHovered(null)}
-                className={`rounded-none border p-6 transition-all duration-300 sm:p-7 ${
-                  isHovered
-                    ? 'border-primary bg-primary shadow-xl shadow-primary/30'
-                    : 'border-white/10 bg-white/5'
-                }`}
-              >
-                <Icon
-                  className={`mb-4 h-7 w-7 ${isHovered ? 'text-white' : 'text-primary'}`}
-                  strokeWidth={1.6}
-                />
-                <h3 className="mb-2 text-lg font-bold">{card.title}</h3>
-                <p
-                  className={`text-sm leading-relaxed ${
-                    isHovered ? 'text-white/90' : 'text-white/60'
-                  }`}
-                >
-                  {card.body}
-                </p>
-              </div>
-            );
-          })}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {OWNERSHIP_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div key={card.title} className="border border-white/10 bg-white/5 p-5">
+                  <Icon className="h-6 w-6 text-primary" strokeWidth={1.6} />
+                  <h3 className="mt-4 text-sm font-semibold leading-snug text-white">
+                    {card.title}
+                  </h3>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -461,7 +365,7 @@ function FounderSection() {
                 width={640}
                 height={800}
                 decoding="async"
-                fetchPriority="high"
+                loading="lazy"
                 className="aspect-[4/5] w-full rounded-none object-cover"
               />
               <div className="mt-4">
@@ -546,9 +450,21 @@ function FinalCtaSection({ onJoin }: { onJoin: () => void }) {
           {section.title}
         </h2>
         <p className="mb-8 max-w-lg text-base text-muted sm:text-lg">{section.body}</p>
-        <CTAButton size="lg" onClick={onJoin}>
-          {section.ctaLabel}
-        </CTAButton>
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <CTAButton size="lg" onClick={onJoin}>
+            {section.ctaLabel}
+          </CTAButton>
+          <Link
+            to={section.secondaryCtaHref}
+            className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#D5DCE8] bg-white px-5 py-3 text-base font-semibold text-[#101217] transition-colors hover:bg-[#F6F8FA]"
+          >
+            <span>{section.secondaryCtaLabel}</span>
+            <ArrowRightIcon
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              strokeWidth={2}
+            />
+          </Link>
+        </div>
         <div className="mt-6">
           <WaitlistProof />
         </div>
@@ -588,8 +504,8 @@ export default function LandingPage() {
     <MotionProvider>
       <div className="min-h-screen overflow-x-hidden bg-[var(--background)] font-sans text-[var(--foreground)] selection:bg-primary/30 selection:text-primary">
         <SEOTitle
-          title="The OS for Health Records"
-          description="Selorah gives you one encrypted health record you can carry to any hospital, share with a time-limited QR code, and revoke whenever you choose. Join the waitlist."
+          title="Patient-owned health records for Africa"
+          description="Patients control their medical history. Hospitals get complete context. Insurers process cleaner claims. Researchers access consented African data. Built by Selorah Health."
         />
         <ProgressBar />
         <Header
@@ -598,33 +514,27 @@ export default function LandingPage() {
           announcement={
             <span>
               {content.announcement.text}{' '}
-              <button
-                type="button"
-                onClick={() => openWaitlist('patient', 'announcement')}
+              <Link
+                to={content.hero.secondaryCtaHref}
                 className="inline-flex items-center gap-1 font-medium text-[#8FA8FF] transition-colors hover:text-white"
               >
                 {content.announcement.linkLabel}
                 <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={2} />
-              </button>
+              </Link>
             </span>
           }
+          disclaimer={<span>{ANNOUNCEMENT_DISCLAIMER}</span>}
         />
 
         <section
           ref={heroRef}
-          className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-black pt-28 sm:pt-32"
+          className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-black pt-32 sm:pt-36"
         >
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/assets/hero-bg-image-1.jpg"
+          <DeferredVideo
+            src="/assets/hero-bg-video-1.mp4"
+            poster="/assets/hero-bg-image-1.webp"
             className="absolute inset-0 h-full w-full object-cover opacity-40"
-          >
-            <source src="/assets/hero-bg-video-1.mp4" type="video/mp4" />
-          </video>
+          />
 
           <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 pb-20 pt-8 text-center sm:px-8 sm:pb-24 sm:pt-12 lg:px-10">
             <div className="flex w-full max-w-3xl flex-col items-center">
@@ -632,18 +542,35 @@ export default function LandingPage() {
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5FFAB0]" aria-hidden />
                 {content.hero.eyebrow}
               </div>
-              <h1 className="mb-5 max-w-3xl text-4xl font-bold uppercase leading-[1.05] tracking-tighter text-white sm:mb-6 sm:text-5xl md:text-6xl lg:text-[4.25rem]">
+              <h1 className="mb-5 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tighter text-white sm:mb-6 sm:text-5xl md:text-6xl lg:text-[4rem]">
                 {content.hero.title}
               </h1>
               <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/75 sm:mb-10 sm:text-lg md:text-xl">
                 {content.hero.subtitle}
               </p>
-              <div className="mb-8">
+              <div className="mb-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
                 <CTAButton size="lg" onClick={() => openWaitlist('patient', 'hero')}>
                   {content.hero.ctaLabel}
                 </CTAButton>
+                <Link
+                  to={content.hero.secondaryCtaHref}
+                  className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
+                >
+                  <span>{content.hero.secondaryCtaLabel}</span>
+                  <ArrowRightIcon
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                </Link>
               </div>
-              <WaitlistProof tone="dark" />
+              <WaitlistProof tone="dark" suffix="Opening city by city" />
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-medium uppercase tracking-[0.12em] text-white/40 sm:text-xs">
+                <span>Encrypted</span>
+                <span className="h-1 w-1 rounded-full bg-white/25" />
+                <span>Time-bound access</span>
+                <span className="h-1 w-1 rounded-full bg-white/25" />
+                <span>We never sell data</span>
+              </div>
             </div>
           </div>
         </section>
@@ -658,15 +585,13 @@ export default function LandingPage() {
         <Reveal>
           <HowItWorksSection />
         </Reveal>
-        <CareTeamsSection onJoin={openWaitlist} />
-        <Reveal>
-          <AdSlot />
-        </Reveal>
         <RoleSolutionsSection onJoin={openWaitlist} />
+        <InstitutionalValueSection />
+        <CareTeamsSection onJoin={openWaitlist} />
         <Reveal>
           <OwnershipSection />
         </Reveal>
-        <TrustSecuritySection />
+        <LandingPricingSection onJoin={() => openWaitlist('patient', 'landing-pricing')} />
         <BlogTeaserSection />
         <WhatHappensNext />
         <Reveal>
@@ -687,7 +612,7 @@ export default function LandingPage() {
               className="w-full justify-center"
               onClick={() => openWaitlist('patient', 'sticky-mobile')}
             >
-              Join The Waitlist
+              Join as a Patient
             </CTAButton>
           </div>
         )}

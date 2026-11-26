@@ -15,6 +15,7 @@ import {
 import WaitlistModal, { type WaitlistRole } from './WaitlistModal';
 import CTAButton from './CTAButton';
 import ThemeToggle from './ThemeToggle';
+import AnnouncementMarquee from './AnnouncementMarquee';
 import { contactPathForRole } from '../lib/contact';
 import { listenForTheme, readTheme, type Theme } from '../lib/theme';
 
@@ -24,8 +25,12 @@ interface HeaderProps {
   userAvatar?: string;
   /** Slim announcement bar shown above the main navigation. */
   announcement?: React.ReactNode;
-  /** Force the announcement bar to a dark treatment while keeping the nav light. */
+  /** Legal strip shown on its own bar below the announcement. */
+  disclaimer?: React.ReactNode;
+  /** Force the announcement and disclaimer bars to a dark treatment while keeping the nav light. */
   announcementTone?: 'light' | 'dark';
+  /** When provided, shows a dismiss button at the right edge of the announcement bar. */
+  onDismissAnnouncement?: () => void;
   /** Path that section links should scroll within. Defaults to the home page. */
   basePath?: string;
 }
@@ -80,7 +85,9 @@ export default function Header({
   isLoggedIn = false,
   userAvatar,
   announcement,
+  disclaimer,
   announcementTone = 'light',
+  onDismissAnnouncement,
   basePath = '/',
 }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -204,8 +211,40 @@ export default function Header({
                   : 'border-[#E7EBF3] bg-[#F6F9FC] text-[#4B5563]'
             }`}
           >
-            <div className="mx-auto flex max-w-6xl items-center justify-center gap-1.5">
+            <div
+              className={`relative mx-auto flex max-w-6xl items-center justify-center ${
+                onDismissAnnouncement ? 'pr-8' : ''
+              }`}
+            >
               {announcement}
+              {onDismissAnnouncement && (
+                <button
+                  type="button"
+                  onClick={onDismissAnnouncement}
+                  aria-label="Dismiss announcement"
+                  className={`absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 transition-colors ${
+                    announcementTone === 'dark' || isDark
+                      ? 'text-white/50 hover:text-white'
+                      : 'text-[#4B5563] hover:text-[#101217]'
+                  }`}
+                >
+                  <XMarkIcon className="h-3.5 w-3.5" strokeWidth={2} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {disclaimer && (
+          <div
+            className={`border-b px-5 py-1.5 text-[10px] font-medium sm:text-xs ${
+              announcementTone === 'dark' || isDark
+                ? 'border-white/10 bg-[#0A1330] text-white/45'
+                : 'border-[#E7EBF3] bg-white text-[#6B7280]'
+            }`}
+          >
+            <div className="mx-auto max-w-6xl">
+              <AnnouncementMarquee>{disclaimer}</AnnouncementMarquee>
             </div>
           </div>
         )}
@@ -216,8 +255,13 @@ export default function Header({
             aria-label="Selorah Health home"
           >
             <img
-              src="/logo.svg"
+              src="/logo-192.webp"
               alt=""
+              width={192}
+              height={192}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="h-8 w-8 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-9 sm:w-9"
             />
             <span
@@ -353,7 +397,7 @@ export default function Header({
               {isLoggedIn ? (
                 <Link
                   to="/dashboard"
-                  className={`flex items-center gap-2 rounded-none border px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
                     isDark
                       ? 'border-white/15 text-white/80 hover:border-white/30 hover:text-white'
                       : 'border-[#E7EBF3] text-[#4B5563] hover:border-[#D5DCE8] hover:text-[#101217]'
@@ -488,7 +532,7 @@ export default function Header({
                 <Link
                   to="/dashboard"
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex min-h-[50px] items-center justify-center rounded-none border border-[#E5E7EB] text-sm font-medium text-[#101217]"
+                  className="flex min-h-[50px] items-center justify-center rounded-md border border-[#E5E7EB] text-sm font-medium text-[#101217]"
                 >
                   Dashboard
                 </Link>

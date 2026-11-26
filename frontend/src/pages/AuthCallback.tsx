@@ -133,7 +133,7 @@ export default function AuthCallback() {
       <SEOTitle title="Completing sign in" />
       <div className="w-full max-w-md rounded-[28px] border border-white/70 bg-white/90 p-6 text-center shadow-[0_30px_80px_-30px_rgba(5,8,26,0.35)] backdrop-blur-2xl sm:p-8">
         <Link to="/" className="inline-flex items-center gap-2.5">
-          <img src="/logo.svg" alt="Selorah" className="h-9 w-9 object-contain" />
+          <img src="/logo-192.webp" alt="Selorah" className="h-9 w-9 object-contain" />
           <span className="text-lg font-bold tracking-tight">Selorah Health</span>
         </Link>
 

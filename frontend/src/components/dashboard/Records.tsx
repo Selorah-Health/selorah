@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import {
+  ArrowPathIcon,
   ChevronRightIcon,
   CloudArrowUpIcon,
   DocumentTextIcon,
@@ -6,9 +8,13 @@ import {
   QrCodeIcon,
   ShareIcon,
   ShieldCheckIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
-import type { MedicalRecord } from '../../lib/records';
+import { createClient } from '../../lib/supabase/client';
+import { useToast } from '../../contexts/ToastContext';
+import { confirmDialog } from '../../lib/dialogs';
+import { notifyRecordsChanged, type MedicalRecord } from '../../lib/records';
 import type { RecentAccess } from '../../pages/Dashboard';
 
 interface RecordsProps {
@@ -27,6 +33,38 @@ export default function Records({
   searchActive,
 }: RecordsProps) {
   const navigate = useNavigate();
+  const supabase = createClient();
+  const { success, error: toastError } = useToast();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (record: MedicalRecord) => {
+    const confirmed = await confirmDialog({
+      title: 'Delete this record?',
+      message: `"${record.name}" will be permanently removed from your vault. This cannot be undone.`,
+      confirmLabel: 'Delete record',
+      tone: 'danger',
+      icon: 'warning',
+    });
+    if (!confirmed) return;
+
+    setDeletingId(record.id);
+    try {
+      const { error } = await supabase
+        .from('medical_records')
+        .delete()
+        .eq('id', record.id);
+      if (error) throw error;
+      notifyRecordsChanged();
+      success('Record deleted.', 'Vault updated');
+    } catch (error) {
+      toastError(
+        error instanceof Error ? error.message : 'Could not delete this record.',
+        'Delete failed'
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const summary = [
     {
@@ -131,15 +169,17 @@ export default function Records({
               )}
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-gray-100">
               {records.map((record) => (
-                <button
+                <div
                   key={record.id}
-                  type="button"
-                  onClick={() => navigate(`/dashboard/records/${record.id}`)}
-                  className="group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors first:pt-0 last:pb-0"
+                  className="group flex items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
                 >
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/dashboard/records/${record.id}`)}
+                    className="flex min-w-0 flex-1 items-center gap-3.5 text-left"
+                  >
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F8F9FE] p-1.5">
                       <img src={record.icon} alt="" className="h-full w-full object-contain" />
                     </div>
@@ -152,14 +192,28 @@ export default function Records({
                         {record.date}
                       </p>
                     </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <span className="hidden rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.1em] text-white sm:inline">
                       {record.status}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(record)}
+                      disabled={deletingId === record.id}
+                      aria-label={`Delete ${record.name}`}
+                      title="Delete record"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    >
+                      {deletingId === record.id ? (
+                        <ArrowPathIcon className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <TrashIcon className="h-4 w-4" />
+                      )}
+                    </button>
                     <ChevronRightIcon className="h-4 w-4 text-gray-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           )}

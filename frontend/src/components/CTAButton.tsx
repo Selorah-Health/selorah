@@ -33,7 +33,7 @@ export default function CTAButton({
     dark: 'bg-[#101217] text-white hover:bg-[#020924]',
   };
 
-  const base = `group inline-flex items-center justify-center gap-2 rounded-none font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${sizes[size]} ${variants[variant]} ${className}`;
+  const base = `group inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${sizes[size]} ${variants[variant]} ${className}`;
 
   const content = (
     <>

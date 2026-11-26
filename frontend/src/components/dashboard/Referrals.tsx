@@ -23,6 +23,7 @@ import {
   type EarningsSummary,
 } from '../../lib/earnings';
 import {
+  checkUsernameAvailable,
   claimPendingReferral,
   fetchMyReferrals,
   fetchReferralProfile,
@@ -32,6 +33,11 @@ import {
   type ReferralProfile,
   type ReferralRow,
 } from '../../lib/referrals';
+
+type UsernameCheck = {
+  state: 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'unavailable';
+  message: string | null;
+};
 
 const STATUS_LABEL: Record<string, string> = {
   pending: 'Waiting for 3 tasks',
@@ -65,6 +71,10 @@ export default function Referrals() {
   const [referrals, setReferrals] = useState<ReferralRow[]>([]);
   const [earnings, setEarnings] = useState<EarningsSummary | null>(null);
   const [usernameInput, setUsernameInput] = useState('');
+  const [usernameCheck, setUsernameCheck] = useState<UsernameCheck>({
+    state: 'idle',
+    message: null,
+  });
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -97,6 +107,66 @@ export default function Referrals() {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  // Check the username while it is being edited, so people learn immediately
+  // when a name is already taken instead of waiting for the save request.
+  useEffect(() => {
+    if (!editing) {
+      setUsernameCheck({ state: 'idle', message: null });
+      return;
+    }
+
+    const next = usernameInput.trim().toLowerCase();
+    if (!next) {
+      setUsernameCheck({ state: 'idle', message: null });
+      return;
+    }
+
+    if (profile?.username && next === profile.username) {
+      setUsernameCheck({ state: 'available', message: 'This is your current username.' });
+      return;
+    }
+
+    if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(next)) {
+      setUsernameCheck({
+        state: 'invalid',
+        message: 'Use 3 to 20 lowercase letters, numbers, hyphens, or underscores.',
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setUsernameCheck({ state: 'checking', message: 'Checking availability...' });
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await checkUsernameAvailable(supabase, next);
+        if (cancelled) return;
+        if (result.unavailable) {
+          setUsernameCheck({ state: 'unavailable', message: result.message || null });
+          return;
+        }
+        if (!result.available) {
+          setUsernameCheck({
+            state: 'taken',
+            message: result.message || 'That username is already taken.',
+          });
+          return;
+        }
+        setUsernameCheck({ state: 'available', message: 'That username is available.' });
+      } catch (err) {
+        if (cancelled) return;
+        setUsernameCheck({
+          state: 'unavailable',
+          message: err instanceof Error ? err.message : 'Could not check that username.',
+        });
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [editing, profile?.username, supabase, usernameInput]);
 
   const referralEarnings = useMemo(
     () => (earnings?.earnings || []).filter((row) => row.source === 'referral'),
@@ -153,6 +223,21 @@ export default function Referrals() {
       return;
     }
 
+    if (usernameCheck.state === 'checking') {
+      toastError('Give the availability check a moment to finish.', 'Checking username');
+      return;
+    }
+
+    if (usernameCheck.state === 'taken' || usernameCheck.state === 'invalid') {
+      toastError(usernameCheck.message || 'Try a different username.', 'Username not saved');
+      return;
+    }
+
+    if (username && next === username) {
+      setEditing(false);
+      return;
+    }
+
     if (username && next !== username) {
       const confirmed = await confirmDialog({
         title: 'Change your referral code?',
@@ -170,12 +255,17 @@ export default function Referrals() {
     try {
       const result = await setReferralCode(supabase, next);
       if (!result.ok) {
+        setUsernameCheck({
+          state: 'taken',
+          message: result.message || 'That username is already taken.',
+        });
         toastError(result.message || 'Try a different username.', 'Username not saved');
         return;
       }
       success(`Your code is @${next}.`, 'Referral code saved');
       setProfile((current) => (current ? { ...current, username: next } : current));
       setEditing(false);
+      setUsernameCheck({ state: 'idle', message: null });
       setClaimMessage(null);
     } catch (err) {
       toastError(err instanceof Error ? err.message : 'Try again.', 'Username not saved');
@@ -261,13 +351,35 @@ export default function Referrals() {
               <span className="mt-1.5 block px-1 text-[10px] font-medium text-gray-400">
                 3 to 20 lowercase letters, numbers, hyphens, or underscores.
               </span>
+              {editing && usernameCheck.state !== 'idle' && (
+                <span
+                  role="status"
+                  className={`mt-1.5 flex items-center gap-1.5 px-1 text-[10px] font-semibold ${
+                    usernameCheck.state === 'available'
+                      ? 'text-emerald-600'
+                      : usernameCheck.state === 'taken' || usernameCheck.state === 'invalid'
+                        ? 'text-red-500'
+                        : 'text-amber-600'
+                  }`}
+                >
+                  {usernameCheck.state === 'checking' && (
+                    <ArrowPathIcon className="h-3 w-3 animate-spin" />
+                  )}
+                  {usernameCheck.message}
+                </span>
+              )}
             </label>
 
             {editing ? (
               <button
                 type="button"
                 onClick={() => void handleSaveUsername()}
-                disabled={saving}
+                disabled={
+                  saving ||
+                  usernameCheck.state === 'checking' ||
+                  usernameCheck.state === 'taken' ||
+                  usernameCheck.state === 'invalid'
+                }
                 className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
               >
                 {saving ? (

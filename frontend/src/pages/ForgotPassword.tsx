@@ -51,7 +51,7 @@ export default function ForgotPassword() {
       <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10 sm:px-8">
         <div className="mb-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.svg" alt="Selorah" className="h-9 w-9 object-contain" />
+            <img src="/logo-192.webp" alt="Selorah" className="h-9 w-9 object-contain" />
             <span className="text-lg font-bold tracking-tight">Selorah Health</span>
           </Link>
           <ThemeToggle />

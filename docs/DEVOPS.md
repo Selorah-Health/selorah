@@ -17,7 +17,7 @@ This document is the working runbook for the current stack.
 | --- | --- | --- |
 | Frontend | Vercel | Root directory `frontend` |
 | Auth and database | Supabase | Project `dbpyyhrbekamyejizson` |
-| Server functions | Supabase Edge Functions | `send-email`, `verify-nin` |
+| Server functions | Supabase Edge Functions | `auth-email-hook`, `send-email`, `unsubscribe`, `verify-nin` |
 | Files | Supabase Storage | Private buckets, including `emergency-attachments` |
 | Email | Resend | Domain `selorah.app` |
 | Identity checks | Dojah | Sandbox now, live after company verification |
@@ -38,7 +38,7 @@ This document is the working runbook for the current stack.
 - `docs/GOOGLE_AUTH_SETUP.md` and `docs/RESEND_SETUP.md` cover those providers.
 
 The CI lint step is intentionally non-blocking while the existing lint debt is
-worked down. Do not make it blocking until `npm run lint` exits cleanly.
+worked down. Do not make it blocking until `pnpm --filter @selorah/patient lint` exits cleanly.
 
 ## 1. GitHub setup
 
@@ -57,24 +57,26 @@ workflows are versioned with the app.
 
 ## 2. CI checks
 
-The CI workflow runs from the `frontend` directory with Node 20.
+The CI workflow runs from the repository root with Node 22 and pnpm.
 
 Checks:
 
-- `npx tsc --noEmit` catches TypeScript errors.
-- `npm run build` builds the Vite app and prerenders the four legal pages.
-- `npm run lint` reports ESLint issues. It does not block yet.
+- `pnpm --filter @selorah/patient typecheck` catches TypeScript errors.
+- `pnpm --filter @selorah/patient build` builds the Vite app and prerenders the four legal pages.
+- `pnpm --filter @selorah/patient lint` reports ESLint issues. It does not block yet.
 
 The build uses placeholder Supabase and Paystack values. The real values are
 only needed at runtime in Vercel.
 
-The root `package-lock.json` is tracked. CI uses `npm install` until the
-lockfile is confirmed in sync with the workspace on a clean runner. After that,
-switch CI to `npm ci` for reproducible installs.
+The root `pnpm-lock.yaml` is tracked. CI uses
+`pnpm install --frozen-lockfile` for reproducible installs.
 
 ## 3. Vercel setup
 
-Set the Vercel project root to `frontend`. Keep these environment variables in
+Set the Vercel project root to the repository root. Use
+`pnpm install --frozen-lockfile` as the install command,
+`pnpm --filter @selorah/patient build` as the build command, and
+`frontend/dist` as the output directory. Keep these environment variables in
 Vercel, never in Git:
 
 - `VITE_SUPABASE_URL`
@@ -109,8 +111,8 @@ remote. Run `supabase migration list --remote` first if the push reports a
 history mismatch.
 
 The manual GitHub workflow does the same thing in production after an approval
-on the `production` environment. It can also deploy `send-email`,
-`verify-nin`, `paystack-verify`, and `send-push`.
+on the `production` environment. It can also deploy `auth-email-hook`,
+`send-email`, `unsubscribe`, `verify-nin`, `paystack-verify`, and `send-push`.
 
 Add these GitHub repository secrets before using the workflow:
 
@@ -121,7 +123,7 @@ Add these GitHub repository secrets before using the workflow:
 Set Edge Function secrets with the Supabase CLI, not in the repository:
 
 ```sh
-supabase secrets set RESEND_API_KEY=... EMAIL_FROM="Selorah Health <hello@selorah.app>" EMAIL_REPLY_TO=support@selorah.app EMAIL_CRON_SECRET=... --project-ref dbpyyhrbekamyejizson
+supabase secrets set RESEND_API_KEY=... EMAIL_FROM="Selorah Health <hello@selorah.app>" EMAIL_REPLY_TO=support@selorah.app SEND_EMAIL_HOOK_SECRET="v1,whsec_..." EMAIL_CRON_SECRET=... --project-ref dbpyyhrbekamyejizson
 supabase secrets set DOJAH_APP_ID=... DOJAH_API_KEY=... DOJAH_BASE_URL=https://sandbox.dojah.io --project-ref dbpyyhrbekamyejizson
 supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:support@selorah.app --project-ref dbpyyhrbekamyejizson
 ```
@@ -184,7 +186,7 @@ person's direct messages.
 ## 8. Release process
 
 1. Create a branch.
-2. Make the change and run `npx tsc --noEmit` and `npm run build` locally.
+2. Make the change and run `pnpm --filter @selorah/patient typecheck` and `pnpm --filter @selorah/patient build` locally.
 3. Open a pull request.
 4. Wait for CI and the Vercel preview.
 5. Test the preview on mobile and desktop.
@@ -208,7 +210,7 @@ If the site is down:
 2. Check Supabase status and the project health.
 3. Roll back the latest Vercel deployment if the error started with a release.
 4. If auth fails, check the Supabase provider settings and redirect URLs.
-5. If email fails, check Resend domain verification and the `send-email` logs.
+5. If email fails, check the Send Email Hook, Resend domain verification, and the `auth-email-hook` and `send-email` logs.
 6. If NIN checks fail, check Dojah wallet balance and `DOJAH_BASE_URL`.
 7. Post a short status update to the support inbox.
 8. Write a short review after recovery: cause, impact, fix, and prevention.
@@ -224,7 +226,7 @@ If the site is down:
 
 ## Next DevOps tasks
 
-1. Verify the root `package-lock.json` on a clean runner and switch CI to `npm ci`.
+1. Verify `pnpm install --frozen-lockfile` on a clean runner and keep CI pinned to pnpm 10.18.3.
 2. Burn down the ESLint errors, then make lint blocking.
 3. Add Sentry and uptime checks.
 4. Add the GitHub secrets for the Supabase workflow.

@@ -84,7 +84,7 @@ export default function WaitlistCount() {
               to="/"
               className="flex items-center gap-2.5 min-w-0 text-gray-900 hover:opacity-80 transition-opacity"
             >
-              <img src="/logo.svg" alt="" className="w-8 h-8 shrink-0" />
+              <img src="/logo-192.webp" alt="" className="w-8 h-8 shrink-0" />
               <span className="font-bold text-[15px] sm:text-base tracking-tight truncate">
                 Selorah Health
               </span>

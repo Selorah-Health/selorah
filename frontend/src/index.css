@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -146,6 +145,190 @@ a,
   }
 }
 
+/*
+ * Portal dashboards use the larger Hive radius while the public site keeps the
+ * approved semi-sharp treatment. The shell class is only applied to the five
+ * authenticated dashboard roots.
+ */
+.dashboard-shell .rounded-md {
+  border-radius: 0.9rem;
+}
+
+.dashboard-shell .rounded-lg {
+  border-radius: 1.5rem;
+}
+
+.dashboard-shell .rounded-xl {
+  border-radius: 1rem;
+}
+
+.dashboard-shell .rounded-2xl {
+  border-radius: 1.25rem;
+}
+
+.dashboard-shell .rounded-3xl {
+  border-radius: 1.75rem;
+}
+
+/*
+ * The authenticated portals use the Hive shell. Light mode keeps the normal
+ * light surfaces while `.dark` applies the shell palette. These overrides let
+ * the existing feature pages stay readable without rewriting every portal
+ * utility class. Marketing pages never receive the dashboard-shell class.
+ */
+.dark .dashboard-shell {
+  background-color: #121727;
+  color: #f5f5f5;
+}
+
+.dark .dashboard-shell [data-scroll-root] {
+  background-color: #121727;
+  color: #f5f5f5;
+}
+
+.dark .dashboard-shell .bg-white {
+  background-color: #202020;
+}
+
+.dark .dashboard-shell .bg-\[\#F8F9FE\],
+.dark .dashboard-shell .bg-\[\#F8F9FA\] {
+  background-color: #232323;
+}
+
+.dark .dashboard-shell .bg-gray-50 {
+  background-color: #262626;
+}
+
+.dark .dashboard-shell .bg-gray-100 {
+  background-color: #2a2a2a;
+}
+
+.dark .dashboard-shell .bg-white\/90,
+.dark .dashboard-shell .bg-white\/95 {
+  background-color: rgba(32, 32, 32, 0.95);
+}
+
+.dark .dashboard-shell .text-\[\#101217\],
+.dark .dashboard-shell .text-\[\#0F172A\] {
+  color: #f5f5f5;
+}
+
+.dark .dashboard-shell .text-\[\#4B5563\],
+.dark .dashboard-shell .text-gray-600 {
+  color: #c8c8c8;
+}
+
+.dark .dashboard-shell .text-gray-500 {
+  color: #b8b8b8;
+}
+
+.dark .dashboard-shell .text-gray-400 {
+  color: #9a9a9a;
+}
+
+.dark .dashboard-shell .text-gray-300 {
+  color: #7a7a7a;
+}
+
+.dark .dashboard-shell .text-gray-200 {
+  color: #d0d0d0;
+}
+
+.dark .dashboard-shell .border-gray-50,
+.dark .dashboard-shell .border-gray-100,
+.dark .dashboard-shell .border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .dashboard-shell .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+.dark .dashboard-shell .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .dashboard-shell input,
+.dark .dashboard-shell select,
+.dark .dashboard-shell textarea {
+  background-color: #232323;
+  color: #f5f5f5;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .dashboard-shell .portal-search-input {
+  background-color: #1c2438 !important;
+  border-color: transparent;
+}
+
+.dark .dashboard-shell input::placeholder,
+.dark .dashboard-shell textarea::placeholder {
+  color: #7a7a7a;
+}
+
+.dark .dashboard-shell .bg-primary\/10 {
+  background-color: rgba(97, 131, 255, 0.12);
+}
+
+.dark .dashboard-shell .bg-green-50 {
+  background-color: rgba(34, 197, 94, 0.12);
+}
+
+.dark .dashboard-shell .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+.dark .dashboard-shell .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.dark .dashboard-shell .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.12);
+}
+
+.dark .dashboard-shell .shadow-sm,
+.dark .dashboard-shell .shadow-md,
+.dark .dashboard-shell .shadow-lg {
+  box-shadow: none;
+}
+
+.dashboard-shell ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dashboard-shell ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-shell ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(16, 18, 23, 0.16);
+}
+
+.dark .dashboard-shell ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Portal shell accents */
+.portal-sidebar {
+  background-color: #ffffff;
+}
+
+.dark .portal-sidebar {
+  /* Hive keeps the sidebar a step lighter than the page behind it. */
+  background-color: #1c2438;
+}
+
+.portal-badge-ring {
+  --tw-ring-color: #ffffff;
+}
+
+.dark .portal-badge-ring {
+  --tw-ring-color: #111624;
+}
+
+.dark [class~='border-[#F8F9FA]'] {
+  border-color: #121727 !important;
+}
+
 /* Small animation helpers used across the app */
 @keyframes selorah-fade-in {
   from {
@@ -206,6 +389,31 @@ a,
   }
   to {
     transform: translateY(0);
+  }
+}
+
+@keyframes selorah-announcement-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.selorah-announcement-track {
+  animation: selorah-announcement-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.selorah-announcement-marquee:hover .selorah-announcement-track,
+.selorah-announcement-marquee:focus-within .selorah-announcement-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selorah-announcement-track {
+    animation: none;
   }
 }
 
@@ -310,12 +518,14 @@ a:hover .btn-arrow-right {
     background: white !important;
     color: black !important;
   }
-  
-  header, 
-  aside, 
-  nav, 
-  button, 
-  .print-hidden, 
+
+  /* Only the dashboard chrome is hidden. The shared record uses an aside for
+     real content, so a blanket aside rule would cut the printed page short. */
+  .dashboard-shell header,
+  .dashboard-shell aside,
+  .dashboard-shell nav,
+  button,
+  .print-hidden,
   .print\:hidden {
     display: none !important;
   }
@@ -342,6 +552,51 @@ a:hover .btn-arrow-right {
 
   .animate-in {
     animation: none !important;
+  }
+
+  /* Shared records must print as a complete, readable light document even
+     when the visitor is using dark mode. */
+  .shared-record {
+    min-height: 0 !important;
+    background: white !important;
+    color: #101217 !important;
+  }
+
+  .shared-record * {
+    background-color: transparent !important;
+    color: #101217 !important;
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+  }
+
+  .shared-record .bg-primary {
+    background-color: #6183ff !important;
+    color: white !important;
+  }
+
+  .shared-record .bg-primary * {
+    color: white !important;
+  }
+
+  .shared-record a {
+    color: #101217 !important;
+    text-decoration: none !important;
+  }
+
+  .shared-record .line-clamp-3 {
+    display: block !important;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  .shared-record .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  .shared-record section,
+  .shared-record article {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

@@ -112,18 +112,19 @@ Then:
    - `EMAIL_FROM=Selorah Health <hello@selorah.app>`
    - `EMAIL_REPLY_TO=support@selorah.app`
    - `EMAIL_CRON_SECRET` (random 32 byte hex string)
-3. Deploy the product email function:
+3. Deploy the auth and product email functions:
+   `supabase functions deploy auth-email-hook --no-verify-jwt`
    `supabase functions deploy send-email --no-verify-jwt`
-4. Configure Supabase Auth SMTP:
-   - Host `smtp.resend.com`
-   - Port `465` with SSL, or `587` with TLS
-   - Username `resend`
-   - Password: the Resend API key
-   - Sender `no-reply@selorah.app`
-   - Sender name `Selorah Health`
-5. Paste the templates from `supabase/email-templates` into Authentication >
-   Emails.
-6. Send a test signup and a test password reset.
+   `supabase functions deploy unsubscribe --no-verify-jwt`
+4. In Authentication > Hooks > Send Email, enable the hook and set the URI to
+   `https://dbpyyhrbekamyejizson.supabase.co/functions/v1/auth-email-hook`.
+5. Copy the `v1,whsec_...` secret shown by the hook, then set it as the
+   `SEND_EMAIL_HOOK_SECRET` Edge Function secret.
+6. Keep the Email provider enabled and keep `mailer_autoconfirm` off.
+7. Send a test signup and a test password reset.
+
+Do not configure Resend SMTP. The Send Email Hook is the auth delivery path.
+See `docs/RESEND_SETUP.md` for the full setup and troubleshooting.
 
 ## 5. Use Dojah sandbox now
 

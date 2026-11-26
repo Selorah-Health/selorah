@@ -58,12 +58,13 @@ export default function ProductPreview() {
 
         <div className="relative bg-[#F4F7FB]">
           <img
-            src="/landing/dashboard-preview.png"
+            src="/landing/dashboard-preview.webp"
             alt="Selorah dashboard showing a health score, recent records, active grants, and quick actions. Numbered highlights show Add a record, Create a QR code, and Control active access."
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
             className="block h-auto w-full"
           />
 

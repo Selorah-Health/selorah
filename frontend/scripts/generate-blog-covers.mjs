@@ -38,6 +38,11 @@ const posts = [
     title: 'What we are building and why it matters',
     category: 'Announcement',
   },
+  {
+    slug: 'selorah-faq-patients-hospitals-insurers-and-researchers',
+    title: 'Selorah FAQ: patients, hospitals, insurers, and researchers',
+    category: 'FAQ',
+  },
 ];
 
 function escapeXml(value) {

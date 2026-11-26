@@ -98,7 +98,7 @@ export default function PrivacyPrompt() {
     <>
       {!open && (
         <div className="fixed inset-x-0 bottom-0 z-[250] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
-          <div className="mx-auto max-w-3xl rounded-none border border-[#E5E7EB] bg-white p-4 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.28)] sm:p-5">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.28)] sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-xl">
                 <p className="text-sm font-semibold text-[#101217]">Privacy choices</p>
@@ -112,21 +112,21 @@ export default function PrivacyPrompt() {
                 <button
                   type="button"
                   onClick={() => finish(false, false)}
-                  className="min-h-[40px] rounded-none border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
+                  className="min-h-[40px] rounded-2xl border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
                 >
                   Essential only
                 </button>
                 <button
                   type="button"
                   onClick={() => finish(true, true)}
-                  className="min-h-[40px] rounded-none bg-primary px-3.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover"
+                  className="min-h-[40px] rounded-2xl bg-primary px-3.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover"
                 >
                   Accept all
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
-                  className="min-h-[40px] rounded-none px-2 text-xs font-semibold text-primary transition-colors hover:text-primary-hover"
+                  className="min-h-[40px] rounded-2xl px-2 text-xs font-semibold text-primary transition-colors hover:text-primary-hover"
                 >
                   Manage
                 </button>
@@ -148,7 +148,7 @@ export default function PrivacyPrompt() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="privacy-title"
-            className="flex max-h-[calc(100dvh-0.25rem)] w-full max-w-lg flex-col overflow-hidden rounded-none border border-[#E5E7EB] bg-white shadow-[0_24px_70px_-20px_rgba(15,23,42,0.35)] sm:max-h-[min(90dvh,720px)]"
+            className="flex max-h-[calc(100dvh-0.25rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_24px_70px_-20px_rgba(15,23,42,0.35)] sm:max-h-[min(90dvh,720px)]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#EFF2F7] px-5 py-4">
               <div>
@@ -164,7 +164,7 @@ export default function PrivacyPrompt() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close privacy choices"
-                className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-none text-[#8A94A6] transition-colors hover:bg-[#F6F8FA] hover:text-[#4B5563]"
+                className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-[#8A94A6] transition-colors hover:bg-[#F6F8FA] hover:text-[#4B5563]"
               >
                 <XMarkIcon className="h-4 w-4" />
               </button>
@@ -179,7 +179,7 @@ export default function PrivacyPrompt() {
                     Required for Selorah to work.
                   </p>
                 </div>
-                <span className="mt-0.5 shrink-0 rounded-none bg-[#F6F8FA] px-2 py-1 text-[11px] font-medium text-[#6B7280]">
+                <span className="mt-0.5 shrink-0 rounded-2xl bg-[#F6F8FA] px-2 py-1 text-[11px] font-medium text-[#6B7280]">
                   Always on
                 </span>
               </div>
@@ -231,14 +231,14 @@ export default function PrivacyPrompt() {
               <button
                 type="button"
                 onClick={() => finish(false, false)}
-                className="min-h-[44px] rounded-none border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
+                className="min-h-[44px] rounded-2xl border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
               >
                 Essential only
               </button>
               <button
                 type="button"
                 onClick={() => finish(personalisation, searchHistory)}
-                className="min-h-[44px] rounded-none bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                className="min-h-[44px] rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
               >
                 Save choices
               </button>

@@ -56,11 +56,19 @@ jobs:
         if: ${{ inputs.deploy_functions }}
         run: supabase functions deploy verify-nin --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy auth email hook
+        if: ${{ inputs.deploy_functions }}
+        run: supabase functions deploy auth-email-hook --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy product email function
         id: deploy_email
         if: ${{ inputs.deploy_functions }}
         continue-on-error: true
         run: supabase functions deploy send-email --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy unsubscribe function
+        if: ${{ inputs.deploy_functions }}
+        run: supabase functions deploy unsubscribe --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 
       - name: Report product email deploy
         if: ${{ inputs.deploy_functions && steps.deploy_email.outcome == 'failure' }}

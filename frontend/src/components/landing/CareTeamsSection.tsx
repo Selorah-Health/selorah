@@ -83,7 +83,7 @@ export default function CareTeamsSection({
                 <m.div
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
-                  className="flex h-full flex-col border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8"
+                  className="flex h-full flex-col rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8"
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon className="h-5 w-5 text-primary" strokeWidth={1.8} />

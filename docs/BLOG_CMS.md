@@ -35,7 +35,7 @@ This is the recommended path when you want an account immediately and do not wan
 ```bash
 cd frontend
 SUPABASE_SERVICE_ROLE_KEY="your-service-role-key" \
-  npm run cms:user -- name@selorah.app "a-strong-password" "First" "Last"
+  pnpm cms:user -- name@selorah.app "a-strong-password" "First" "Last"
 ```
 
 The script:
@@ -97,7 +97,7 @@ If a post has no cover image, the app renders a generated cover with the post
 title on the standard `#6183FF` background. The same fallback appears in the CMS
 preview, the blog index, and the post page, so a missing upload never leaves an
 empty frame. The bundled covers live in `frontend/public/blog/covers/` and can be
-regenerated with `npm run blog:covers`.
+regenerated with `pnpm blog:covers`.
 
 ## Database and storage migrations
 
@@ -110,7 +110,7 @@ supabase/migrations/20261114000001_cms_domain_access.sql
 supabase/migrations/20261116000001_blog_linkedin_posts.sql
 ```
 
-If you use the CLI, run `npx supabase login` and `npx supabase link --project-ref dbpyyhrbekamyejizson` first, then `npx supabase db push`. The SQL editor is simpler if the CLI is not set up.
+If you use the CLI, run `pnpm dlx supabase login` and `pnpm dlx supabase link --project-ref dbpyyhrbekamyejizson` first, then `pnpm dlx supabase db push`. The SQL editor is simpler if the CLI is not set up.
 
 - The first creates `blog_posts`, the `is_selorah_staff()` helper, and the `blog_role()` helper.
 - The second creates the public `blog` bucket and its cover-image policies.

@@ -36,5 +36,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   </React.StrictMode>
 );
 
-const splashWindow = window as Window & { __selorahHideSplash?: () => void };
-window.setTimeout(() => splashWindow.__selorahHideSplash?.(), 300);
+const splashWindow = window as Window & {
+  __selorahSplash?: { mounted?: () => void; pageReady?: () => void };
+};
+window.requestAnimationFrame(() => splashWindow.__selorahSplash?.mounted?.());

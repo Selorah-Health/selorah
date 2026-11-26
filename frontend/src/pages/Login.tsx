@@ -248,8 +248,11 @@ export default function Login() {
 
       <aside className="relative hidden overflow-hidden bg-[#020924] lg:flex lg:flex-col lg:justify-between lg:p-12">
         <img
-          src="/assets/hero-bg-image-1.jpg"
+          src="/assets/hero-bg-image-1.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#020924] via-[#020924]/70 to-[#020924]/30" />
@@ -259,7 +262,7 @@ export default function Login() {
         />
 
         <Link to="/" className="relative z-10 flex items-center gap-3">
-          <img src="/logo.svg" alt="Selorah" className="h-10 w-10 object-contain" />
+          <img src="/logo-192.webp" alt="Selorah" className="h-10 w-10 object-contain" />
           <span className="text-xl font-bold tracking-tight text-white">Selorah Health</span>
         </Link>
 
@@ -301,7 +304,7 @@ export default function Login() {
         <div className="mx-auto w-full max-w-md">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <Link to="/" className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt="Selorah" className="h-9 w-9 object-contain" />
+              <img src="/logo-192.webp" alt="Selorah" className="h-9 w-9 object-contain" />
               <span className="text-lg font-bold tracking-tight">Selorah Health</span>
             </Link>
             <div className="flex items-center gap-2">

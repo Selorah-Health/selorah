@@ -61,7 +61,7 @@ export default function About() {
       title="Health records that belong to the patient."
       eyebrow="About Selorah"
       description="We are building the sovereign infrastructure for African medical history. One record, owned by the patient, accepted in every care setting."
-      heroImage="/assets/hero-bg-image-1.jpg"
+      heroImage="/assets/hero-bg-image-1.webp"
       heroTone="dark"
     >
       <section className="-mt-24 mb-16 grid gap-3 sm:grid-cols-3">
@@ -125,7 +125,7 @@ export default function About() {
         <div className="relative">
           <div className="overflow-hidden rounded-[36px] border border-gray-100 bg-[#F4F7FF] shadow-[0_30px_90px_-56px_rgba(15,23,42,0.55)]">
             <img
-              src="/assets/hero-bg-image-2.jpg"
+              src="/assets/hero-bg-image-2.webp"
               alt="A clinician reviewing a patient record"
               className="h-full w-full object-cover"
               loading="lazy"

@@ -492,7 +492,7 @@ If mail lands in spam:
 supabase/migrations/20261112000001_blog_cms.sql
 ```
 
-Use the Supabase SQL editor or `npx supabase db push` with the project linked.
+Use the Supabase SQL editor or `pnpm dlx supabase db push` with the project linked.
 
 2. Confirm RLS on `blog_posts`:
    - Public can select published posts only.
@@ -591,7 +591,7 @@ curl -I https://www.selorah.app/sitemap.xml
 curl -I https://www.selorah.app/robots.txt
 
 # Local checks
-npx tsc --noEmit
-npm run lint
-npm run build
+pnpm --filter @selorah/patient typecheck
+pnpm --filter @selorah/patient lint
+pnpm --filter @selorah/patient build
 ```

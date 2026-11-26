@@ -33,7 +33,8 @@
     "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.119.0"
   },
   "remote": {
-    "https://esm.sh/@supabase/supabase-js@2.119.0": "5b053344a262b305cfd47fdd75b3d244e47983d70fd7f7e68dc4dbbb98bc90bc"
+    "https://esm.sh/@supabase/supabase-js@2.119.0": "5b053344a262b305cfd47fdd75b3d244e47983d70fd7f7e68dc4dbbb98bc90bc",
+    "https://esm.sh/standardwebhooks@1.0.0": "b8cafcb7e9a890c14c0eb74cb093f36333000122e2276cc204818f6a680c8ba9"
   },
   "workspace": {
     "packageJson": {
@@ -63,6 +64,7 @@
             "npm:eslint-plugin-react@^7.37.5",
             "npm:eslint-plugin-unused-imports@^4.4.1",
             "npm:eslint@9",
+            "npm:framer-motion@^14.14.0",
             "npm:next@^16.2.6",
             "npm:playwright@^1.60.0",
             "npm:qrcode.react@^4.2.0",
