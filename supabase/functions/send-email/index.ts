@@ -67,19 +67,18 @@ Deno.serve(async (request) => {
     // An empty body is fine; use the default batch size.
   }
 
-  // Render-only preview for the email test script. Requires the service role
-  // or cron secret because the HTML contains a recipient-specific unsubscribe
-  // token. No message is sent.
+  // Render-only preview for the email test script. No message is sent.
+  //
+  // Service-role and cron callers may preview with a real recipient token.
+  // Public web callers get a generic unsubscribe link instead, so the preview
+  // can never mint a valid opt-out token for someone else's address.
   if (body.renderOnly === true) {
-    if (!isService && !isCron) {
-      return json({ ok: false, message: 'Not authorised for previews.' }, 401);
-    }
-
+    const canUseRecipientToken = isService || isCron;
     const template =
       typeof body.template === 'string' && body.template.trim()
         ? body.template.trim()
         : 'welcome';
-    const to =
+    const requestedTo =
       typeof body.to === 'string' && body.to.trim() ? body.to.trim() : 'preview@selorah.app';
     const payload =
       body.payload && typeof body.payload === 'object' && !Array.isArray(body.payload)
@@ -88,7 +87,7 @@ Deno.serve(async (request) => {
 
     const rendered = renderProductTemplate({
       id: 'preview',
-      to_email: to,
+      to_email: canUseRecipientToken ? requestedTo : '',
       template,
       subject: typeof body.subject === 'string' ? body.subject : '',
       payload,
@@ -100,6 +99,7 @@ Deno.serve(async (request) => {
       subject: rendered.subject,
       html: rendered.html,
       text: rendered.text,
+      tokenized: canUseRecipientToken,
       hasUnsubscribe:
         rendered.html.includes('Unsubscribe') && rendered.text.includes('Unsubscribe'),
     });

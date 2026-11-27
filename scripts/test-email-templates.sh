@@ -41,8 +41,8 @@ check_template() {
     curl -sS -o "$tmp" -w '%{http_code}' \
       -X POST "$endpoint" \
       -H 'Content-Type: application/json' \
+      -H 'x-selorah-client: web' \
       -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-      -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
       --data "$(jq -n \
         --arg template "$template" \
         --argjson payload "$payload" \
