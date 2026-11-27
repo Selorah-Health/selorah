@@ -137,8 +137,8 @@ export function aspectRatioLabel(value: string) {
 }
 
 /**
- * Legal strip that travels with the city announcement. Keep it short enough
- * to read in a single pass of the ticker.
+ * Legal strip shown above the city announcement. It travels as a ticker so the
+ * full compliance notice stays readable without pushing the navigation down.
  */
 export const ANNOUNCEMENT_DISCLAIMER =
   "Selorah is currently undergoing the necessary legal and regulatory compliance processes to become a certified health records platform. Until the required approvals are secured, we are not collecting real user health records. We'll notify users when the platform is fully cleared to handle personal health data.";

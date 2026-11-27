@@ -201,6 +201,20 @@ export default function Header({
       />
 
       <nav className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${navBg}`}>
+        {disclaimer && (
+          <div
+            className={`border-b px-5 py-1.5 text-[10px] font-medium sm:text-xs ${
+              announcementTone === 'dark' || isDark
+                ? 'border-white/10 bg-[#0A1330] text-white/45'
+                : 'border-[#E7EBF3] bg-white text-[#6B7280]'
+            }`}
+          >
+            <div className="mx-auto max-w-6xl">
+              <AnnouncementMarquee>{disclaimer}</AnnouncementMarquee>
+            </div>
+          </div>
+        )}
+
         {announcement && (
           <div
             className={`border-b px-5 py-2 text-center text-xs font-medium sm:text-sm ${
@@ -231,20 +245,6 @@ export default function Header({
                   <XMarkIcon className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
               )}
-            </div>
-          </div>
-        )}
-
-        {disclaimer && (
-          <div
-            className={`border-b px-5 py-1.5 text-[10px] font-medium sm:text-xs ${
-              announcementTone === 'dark' || isDark
-                ? 'border-white/10 bg-[#0A1330] text-white/45'
-                : 'border-[#E7EBF3] bg-white text-[#6B7280]'
-            }`}
-          >
-            <div className="mx-auto max-w-6xl">
-              <AnnouncementMarquee>{disclaimer}</AnnouncementMarquee>
             </div>
           </div>
         )}
