@@ -9,6 +9,7 @@ import {
 import SEOTitle from '../components/SEOTitle';
 import { createClient } from '../lib/supabase/client';
 import { resolvePostAuthDestination } from '../lib/auth/postAuth';
+import { kickEmailQueue } from '../lib/emailQueue';
 
 function readUrlError() {
   if (typeof window === 'undefined') return '';
@@ -62,6 +63,9 @@ export default function AuthCallback() {
           return;
         }
 
+        // Confirming the address queues the welcome email. Force a drain so it
+        // arrives now instead of on the next scheduled worker tick.
+        void kickEmailQueue(10, true);
         navigate(result.destination, { replace: true });
       } catch (err) {
         if (cancelled) return;

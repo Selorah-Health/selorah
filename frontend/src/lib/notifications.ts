@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { kickEmailQueue } from './emailQueue';
 
 export type NotificationKind = 'access' | 'system' | 'billing' | 'card' | 'security';
 
@@ -106,6 +107,9 @@ export async function recordLogin(supabase: SupabaseClient, deviceLabel: string)
   await supabase.rpc('record_login', {
     p_device: deviceLabel || 'a new device',
   });
+  // record_login queues the security email. Drain it now instead of waiting
+  // for the scheduled worker.
+  void kickEmailQueue();
 }
 
 export async function createSelfNotification(

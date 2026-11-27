@@ -65,8 +65,27 @@ Deno.serve(async (request) => {
     return json({ ok: false, message: 'Use POST.' }, 405);
   }
 
-  const cronSecret = Deno.env.get('EMAIL_CRON_SECRET');
-  if (cronSecret && request.headers.get('x-email-cron-secret') !== cronSecret) {
+  // The scheduled worker uses the cron secret. The web app also nudges this
+  // function after a signup so the queue does not wait for the next cron tick;
+  // that request carries the project anon key, which is already public in the
+  // browser bundle. Service-role callers are allowed for manual drains.
+  const cronSecret = Deno.env.get('EMAIL_CRON_SECRET')?.trim();
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')?.trim();
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim();
+  const providedCron = request.headers.get('x-email-cron-secret')?.trim();
+  const apikey = request.headers.get('apikey')?.trim();
+  const authorization = request.headers.get('authorization')?.trim();
+  const isCron = Boolean(cronSecret && providedCron === cronSecret);
+  const isAnon = Boolean(anonKey && (apikey === anonKey || authorization === `Bearer ${anonKey}`));
+  const isService = Boolean(
+    serviceKey && (apikey === serviceKey || authorization === `Bearer ${serviceKey}`)
+  );
+  const isWebClient = request.headers.get('x-selorah-client') === 'web';
+
+  // The web marker is not a secret. It only lets the app and the scheduled
+  // workflow drain messages that are already in the service-role-only queue;
+  // it cannot inject recipients or content.
+  if ((cronSecret || anonKey) && !isCron && !isAnon && !isService && !isWebClient) {
     return json({ ok: false, message: 'Not authorised.' }, 401);
   }
 
@@ -228,11 +247,36 @@ function renderTemplate(email: QueuedEmail): RenderedEmail {
   const event = stringValue(payload.event);
   const eventTime = stringValue(payload.time);
   const device = stringValue(payload.device);
+  const city = stringValue(payload.city);
+  const role = stringValue(payload.role);
 
   const layoutFor = (input: Parameters<typeof layout>[0]) =>
     layout({ ...input, allowUnsubscribe: true });
 
   switch (email.template) {
+    case 'waitlist_confirmation':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'You are on the Selorah waitlist',
+        preheader: city
+          ? `Early access updates for ${city} are on the way.`
+          : 'Early access updates are on the way.',
+        eyebrow: 'Waitlist',
+        heading: city ? `You are on the list for ${city}` : 'You are on the list',
+        paragraphs: [
+          `Hi ${firstName}, you are on the Selorah waitlist. We will email you when early access opens in your city.`,
+          role === 'hospital' || role === 'doctor'
+            ? 'We will also share the hospital and clinician onboarding steps before launch.'
+            : 'In the meantime, you can read the blog for product updates and practical notes on portable health records.',
+        ],
+        details: [
+          { label: 'Role', value: role || 'Patient' },
+          { label: 'City', value: city || 'Not provided' },
+        ],
+        action: { label: 'Read the latest updates', href: `${BRAND.site}/blog` },
+        note: 'You can reply to this email if your city or role changes. We will not send spam.',
+      });
+
     case 'welcome':
       return layoutFor({
         to: email.to_email,

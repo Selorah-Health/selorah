@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: true
+      skip_migrations:
+        description: Skip database migrations and deploy functions only (use when the schema is already current)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,12 +41,15 @@ jobs:
           version: latest
 
       - name: Link project
+        if: ${{ !inputs.skip_migrations }}
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Show migration status
+        if: ${{ !inputs.skip_migrations }}
         run: supabase migration list --remote
 
       - name: Push migrations
+        if: ${{ !inputs.skip_migrations }}
         run: supabase db push --remote --include-all --yes
 
       - name: Deploy web push function
@@ -56,22 +64,42 @@ jobs:
         if: ${{ inputs.deploy_functions }}
         run: supabase functions deploy verify-nin --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 
+      - name: Configure auth email hook
+        if: ${{ inputs.deploy_functions }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+
+          hook_hex="$(openssl rand -hex 32)"
+          hook_secret="v1,whsec_${hook_hex}"
+
+          # Keep the function secret and the Auth hook config in lockstep. The
+          # function strips the v1,whsec_ prefix before passing the value to the
+          # Standard Webhooks verifier.
+          supabase secrets set SEND_EMAIL_HOOK_SECRET="$hook_secret" --project-ref "$SUPABASE_PROJECT_ID"
+
+          payload="$(jq -n \
+            --arg uri "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/auth-email-hook" \
+            --arg secrets "v1,whsec_${hook_hex}" \
+            '{hook_send_email_enabled: true, hook_send_email_uri: $uri, hook_send_email_secrets: $secrets}')"
+
+          curl --fail-with-body --silent --show-error \
+            --request PATCH "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_ID}/config/auth" \
+            --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data "$payload"
+
       - name: Deploy auth email hook
         if: ${{ inputs.deploy_functions }}
         run: supabase functions deploy auth-email-hook --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy product email function
-        id: deploy_email
         if: ${{ inputs.deploy_functions }}
-        continue-on-error: true
         run: supabase functions deploy send-email --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy unsubscribe function
         if: ${{ inputs.deploy_functions }}
         run: supabase functions deploy unsubscribe --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
-
-      - name: Report product email deploy
-        if: ${{ inputs.deploy_functions && steps.deploy_email.outcome == 'failure' }}
-        run: |
-          echo "::warning::send-email did not deploy. The other functions were deployed. Check the send-email step log."
 
