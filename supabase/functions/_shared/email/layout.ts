@@ -29,7 +29,7 @@ export function layout(input: LayoutInput): RenderedEmail {
   const paragraphsHtml = input.paragraphs
     .map(
       (paragraph) =>
-        `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${BRAND.ink};">${escapeHtml(
+        `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:${BRAND.ink};">${escapeHtml(
           paragraph
         )}</p>`
     )
@@ -43,10 +43,10 @@ export function layout(input: LayoutInput): RenderedEmail {
                ${input.details
                  .map(
                    (detail) => `<tr>
-                     <td style="padding:7px 0;font-size:13px;line-height:1.5;color:${BRAND.soft};">${escapeHtml(
+                     <td style="padding:7px 0;font-size:16px;line-height:1.5;color:${BRAND.muted};">${escapeHtml(
                        detail.label
                      )}</td>
-                     <td style="padding:7px 0;text-align:right;font-size:13px;line-height:1.5;font-weight:700;color:${BRAND.ink};">${escapeHtml(
+                     <td style="padding:7px 0;text-align:right;font-size:16px;line-height:1.5;font-weight:700;color:${BRAND.ink};">${escapeHtml(
                        detail.value
                      )}</td>
                    </tr>`
@@ -62,7 +62,7 @@ export function layout(input: LayoutInput): RenderedEmail {
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#F5F7FF;border:1px solid ${BRAND.border};border-radius:14px;">
          <tr>
            <td align="center" style="padding:22px 18px;">
-             <p style="margin:0 0 8px;font-size:10px;line-height:1.4;letter-spacing:0.18em;text-transform:uppercase;color:${BRAND.soft};font-weight:800;">Verification code</p>
+             <p style="margin:0 0 8px;font-size:14px;line-height:1.4;letter-spacing:0.18em;text-transform:uppercase;color:${BRAND.muted};font-weight:800;">Verification code</p>
              <p style="margin:0;font-size:34px;line-height:1.2;letter-spacing:0.28em;color:${BRAND.ink};font-weight:800;">${escapeHtml(
                input.code
              )}</p>
@@ -74,10 +74,10 @@ export function layout(input: LayoutInput): RenderedEmail {
   const actionHtml = input.action
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0;">
          <tr>
-           <td style="border-radius:12px;background:${BRAND.color};">
+           <td style="border-radius:12px;background:${BRAND.deep};">
              <a href="${escapeHtml(
                input.action.href
-             )}" style="display:inline-block;padding:14px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">${escapeHtml(
+             )}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">${escapeHtml(
                input.action.label
              )}</a>
            </td>
@@ -88,7 +88,7 @@ export function layout(input: LayoutInput): RenderedEmail {
   const noteHtml = input.note
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 26px;background:#F5F7FF;border:1px solid ${BRAND.border};border-radius:10px;">
          <tr>
-           <td style="padding:16px 18px;font-size:12px;line-height:1.65;color:${BRAND.muted};">${escapeHtml(
+           <td style="padding:16px 18px;font-size:16px;line-height:1.65;color:${BRAND.muted};">${escapeHtml(
              input.note
            )}</td>
          </tr>
@@ -96,8 +96,8 @@ export function layout(input: LayoutInput): RenderedEmail {
     : '';
 
   const socialHtml = SOCIAL_LINKS.map(
-    (social) => `<td style="padding:0 5px;">
-      <a href="${social.href}" style="text-decoration:none;">
+    (social) => `<td style="padding:0;">
+      <a href="${social.href}" style="display:inline-block;padding:12px;text-decoration:none;">
         <img src="${social.icon}" width="20" height="20" alt="${social.name}" style="display:block;border:0;opacity:0.9;">
       </a>
     </td>`
@@ -109,7 +109,7 @@ export function layout(input: LayoutInput): RenderedEmail {
   // Render the preference link unconditionally. The suppression policy still
   // decides which templates may be skipped, but every footer exposes the link.
   const unsubscribeFooterHtml = `&nbsp;&middot;&nbsp;
-                  <a href="${unsubscribeHref}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">Unsubscribe</a>`;
+                  <a href="${unsubscribeHref}" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Unsubscribe</a>`;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -131,7 +131,7 @@ export function layout(input: LayoutInput): RenderedEmail {
       }
     </style>
   </head>
-  <body style="margin:0;padding:0;background:${BRAND.background};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background:${BRAND.background};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased;">
     <div style="display:none;font-size:1px;color:${BRAND.background};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escapeHtml(
       input.preheader || input.heading
     )}</div>
@@ -145,20 +145,20 @@ export function layout(input: LayoutInput): RenderedEmail {
                   <tr>
                     <td style="padding:28px 30px 30px;" class="banner-cell" valign="top">
                       <a href="${BRAND.site}" style="text-decoration:none;">
-                        <img src="${BRAND.logo}" width="42" height="42" alt="${BRAND.name}" style="display:block;border:0;border-radius:11px;">
+                        <img src="${BRAND.logo}" width="44" height="44" alt="${BRAND.name}" style="display:block;border:0;border-radius:11px;">
                       </a>
-                      <p style="margin:22px 0 0;font-size:10px;line-height:1.4;letter-spacing:0.2em;text-transform:uppercase;color:#8FA8FF;font-weight:800;">${escapeHtml(
+                      <p style="margin:22px 0 0;font-size:12px;line-height:1.4;letter-spacing:0.2em;text-transform:uppercase;color:#8FA8FF;font-weight:800;">${escapeHtml(
                         input.eyebrow || BRAND.name
                       )}</p>
                       <h1 class="banner-heading" style="margin:10px 0 0;font-size:30px;line-height:1.16;color:#FFFFFF;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(
                         input.heading
                       )}</h1>
-                      <p style="margin:12px 0 0;max-width:390px;font-size:13px;line-height:1.65;color:rgba(255,255,255,0.62);">${escapeHtml(
+                      <p style="margin:12px 0 0;max-width:390px;font-size:16px;line-height:1.65;color:rgba(255,255,255,0.78);">${escapeHtml(
                         input.preheader || 'Private health records you control.'
                       )}</p>
                     </td>
                     <td width="118" align="center" valign="middle" style="padding:0 24px 0 0;" class="banner-icon-cell">
-                      <div style="width:74px;height:74px;border-radius:22px;background:${BRAND.color};color:#FFFFFF;font-size:38px;line-height:74px;text-align:center;font-weight:300;box-shadow:0 18px 40px rgba(97,131,255,0.35);">+</div>
+                      <div aria-hidden="true" style="width:74px;height:74px;border-radius:22px;background:${BRAND.deep};color:#FFFFFF;font-size:38px;line-height:74px;text-align:center;font-weight:300;box-shadow:0 18px 40px rgba(97,131,255,0.35);">+</div>
                     </td>
                   </tr>
                 </table>
@@ -175,24 +175,24 @@ export function layout(input: LayoutInput): RenderedEmail {
             </tr>
             <tr>
               <td style="background:${BRAND.background};padding:28px 36px 30px;" class="footer-cell">
-                <p style="margin:0;font-size:14px;line-height:1.6;color:#FFFFFF;font-weight:800;">Stay in control. Stay informed.</p>
-                <p style="margin:6px 0 0;font-size:12px;line-height:1.6;color:rgba(255,255,255,0.55);">Team Selorah</p>
+                <p style="margin:0;font-size:16px;line-height:1.6;color:#FFFFFF;font-weight:800;">Stay in control. Stay informed.</p>
+                <p style="margin:6px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.78);">Team Selorah</p>
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0;">
                   <tr>${socialHtml}</tr>
                 </table>
-                <p style="margin:20px 0 0;font-size:11px;line-height:1.6;color:rgba(255,255,255,0.38);">${BRAND.name} Limited, Lagos, Nigeria. Questions? <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">${BRAND.support}</a></p>
-                <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:rgba(255,255,255,0.38);">
-                  <a href="${BRAND.site}/privacy" style="color:rgba(255,255,255,0.7);text-decoration:none;">Privacy</a>
+                <p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.78);">${BRAND.name} Limited, Lagos, Nigeria. Questions? <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.88);text-decoration:underline;">${BRAND.support}</a></p>
+                <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.78);">
+                  <a href="${BRAND.site}/privacy" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Privacy</a>
                   &nbsp;&middot;&nbsp;
-                  <a href="${BRAND.site}/terms" style="color:rgba(255,255,255,0.7);text-decoration:none;">Terms</a>
+                  <a href="${BRAND.site}/terms" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Terms</a>
                   ${unsubscribeFooterHtml}
                   &nbsp;&middot;&nbsp;
-                  <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.7);text-decoration:none;">Contact</a>
+                  <a href="mailto:${BRAND.support}" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Contact</a>
                 </p>
               </td>
             </tr>
           </table>
-          <p style="margin:18px 0 0;max-width:600px;text-align:center;font-size:10px;line-height:1.6;color:rgba(255,255,255,0.38);">You received this email because you have a Selorah account.</p>
+          <p style="margin:18px 0 0;max-width:600px;text-align:center;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.78);">You received this email because you have a Selorah account.</p>
         </td>
       </tr>
     </table>
@@ -227,6 +227,18 @@ export function formatDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('en-NG', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 export function escapeHtml(value: string): string {

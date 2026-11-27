@@ -1,5 +1,5 @@
 import { BRAND } from './brand.ts';
-import { formatDate, layout, stringValue, type RenderedEmail } from './layout.ts';
+import { formatDate, formatDateTime, layout, stringValue, type RenderedEmail } from './layout.ts';
 
 export type QueuedEmail = {
   id: string;
@@ -32,6 +32,9 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
   const recordLabel = stringValue(payload.record_label);
   const accessScope = stringValue(payload.access_scope);
   const accessExpiresAt = stringValue(payload.access_expires_at);
+  const sharerName = stringValue(payload.sharer_name);
+  const referralCode = stringValue(payload.referral_code);
+  const rewardPoints = stringValue(payload.reward_points);
 
   // Every message gets the preference link. Whether an address is suppressed
   // from queued delivery is a separate decision in send-email.
@@ -75,6 +78,30 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
         ],
         action: { label: 'Open your dashboard', href: `${BRAND.site}/dashboard` },
         note: 'Start with one record. You can always add more later.',
+      });
+
+    case 'login_alert':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'New sign in to your Selorah account',
+        preheader: 'A new sign in was recorded on your account.',
+        eyebrow: 'Security',
+        heading: 'New sign in to your account',
+        paragraphs: [
+          `Hi ${firstName}, a new sign in was recorded on your Selorah account.`,
+          'If this was you, no action is needed. We send this message so an unexpected sign in never goes unnoticed.',
+        ],
+        details: [
+          {
+            label: 'Time',
+            value: eventTime
+              ? formatDateTime(eventTime)
+              : formatDateTime(new Date().toISOString()),
+          },
+          { label: 'Device', value: device || 'Unknown device' },
+        ],
+        action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
+        note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
       });
 
     case 'new_survey':
@@ -155,6 +182,92 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
           { label: 'Reference', value: reference || 'Not provided' },
         ],
         action: { label: 'View earnings', href: `${BRAND.site}/dashboard/earnings` },
+      });
+
+    case 'password_reset_success':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'Your Selorah password was changed',
+        preheader: 'Your account password was updated.',
+        eyebrow: 'Security',
+        heading: 'Your password was changed',
+        paragraphs: [
+          `Hi ${firstName}, the password for your Selorah account was changed successfully.`,
+          'If you made this change, no action is needed. If you did not, secure your account immediately.',
+        ],
+        details: [
+          {
+            label: 'Time',
+            value: eventTime
+              ? formatDateTime(eventTime)
+              : formatDateTime(new Date().toISOString()),
+          },
+          { label: 'Device', value: device || 'Unknown device' },
+        ],
+        action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
+        note: `If this was not you, reset your password again and contact ${BRAND.support}.`,
+      });
+
+    case 'record_shared':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'A Selorah record was shared with you',
+        preheader: 'A patient has shared a record with you.',
+        eyebrow: 'Record shared',
+        heading: 'A record has been shared with you',
+        paragraphs: [
+          `Hi ${firstName}, ${sharerName || 'a patient'} has shared a Selorah record with you.`,
+          'Only the scope below is available. Access stops automatically when the patient withdraws consent or the access window ends.',
+        ],
+        details: [
+          { label: 'Shared by', value: sharerName || 'A Selorah patient' },
+          { label: 'Record', value: recordLabel || 'Patient record' },
+          { label: 'Scope', value: accessScope || 'As authorised by the patient' },
+          {
+            label: 'Access ends',
+            value: accessExpiresAt ? formatDate(accessExpiresAt) : 'When consent is withdrawn',
+          },
+        ],
+        action: { label: 'Open shared record', href: accessUrl || `${BRAND.site}/hospital/access` },
+        note: 'Do not download, copy, or share identifiable patient data outside the authorised scope.',
+      });
+
+    case 'access_revoked':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'Access to a Selorah record has ended',
+        preheader: 'Your access to a patient record has been withdrawn.',
+        eyebrow: 'Access ended',
+        heading: 'Access to the record has ended',
+        paragraphs: [
+          `Hi ${firstName}, the patient has withdrawn access to their Selorah record.`,
+          'You can no longer open this record. If you still need access, ask the patient to share it again.',
+        ],
+        details: [
+          { label: 'Record', value: recordLabel || 'Patient record' },
+          { label: 'Status', value: 'Access withdrawn' },
+        ],
+        action: { label: 'Open dashboard', href: `${BRAND.site}/dashboard` },
+        note: 'Any copies you made outside the authorised scope must be deleted.',
+      });
+
+    case 'referral_reward':
+      return layoutFor({
+        to: email.to_email,
+        subject: email.subject || 'You earned a Selorah referral reward',
+        preheader: 'Your referral reward has been added to your account.',
+        eyebrow: 'Referral reward',
+        heading: 'You earned a referral reward',
+        paragraphs: [
+          `Hi ${firstName}, someone joined Selorah with your referral link and your reward is now available.`,
+          'You can use your reward on your next withdrawal or keep it for later.',
+        ],
+        details: [
+          { label: 'Reward', value: amount || (rewardPoints ? `${rewardPoints} points` : 'Added to your account') },
+          { label: 'Referral code', value: referralCode || 'Your referral link' },
+        ],
+        action: { label: 'View earnings', href: `${BRAND.site}/dashboard/earnings` },
+        note: 'Referral rewards are subject to the Selorah rewards terms.',
       });
 
     case 'security_alert':
