@@ -81,7 +81,7 @@ jobs:
           # Keep the function secret and the Auth hook config in lockstep. The
           # function strips the v1,whsec_ prefix before passing the value to the
           # Standard Webhooks verifier.
-          supabase secrets set SEND_EMAIL_HOOK_SECRET="$hook_secret" --project-ref "$SUPABASE_PROJECT_ID"
+          supabase secrets set SEND_EMAIL_HOOK_SECRET="$hook_secret" --project-ref "$SUPABASE_PROJECT_ID" --yes
 
           payload="$(jq -n \
             --arg uri "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/auth-email-hook" \

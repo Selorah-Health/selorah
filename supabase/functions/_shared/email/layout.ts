@@ -106,11 +106,10 @@ export function layout(input: LayoutInput): RenderedEmail {
   const unsubscribeHref = input.to
     ? unsubscribeUrl(input.to)
     : `${BRAND.site}/unsubscribe`;
-  const allowUnsubscribe = input.allowUnsubscribe === true;
-  const unsubscribeFooterHtml = allowUnsubscribe
-    ? `&nbsp;&middot;&nbsp;
-                  <a href="${unsubscribeHref}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">Unsubscribe</a>`
-    : '';
+  // Render the preference link unconditionally. The suppression policy still
+  // decides which templates may be skipped, but every footer exposes the link.
+  const unsubscribeFooterHtml = `&nbsp;&middot;&nbsp;
+                  <a href="${unsubscribeHref}" style="color:rgba(255,255,255,0.7);text-decoration:underline;">Unsubscribe</a>`;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -212,7 +211,7 @@ export function layout(input: LayoutInput): RenderedEmail {
     '',
     BRAND.name,
     `${BRAND.site}/privacy - ${BRAND.site}/terms`,
-    allowUnsubscribe ? `Unsubscribe: ${unsubscribeHref}` : '',
+    `Unsubscribe: ${unsubscribeHref}`,
   ]
     .filter((line, index, lines) => !(line === '' && lines[index - 1] === ''))
     .join('\n');
