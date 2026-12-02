@@ -2,18 +2,25 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
 import WaitlistModal from './WaitlistModal';
+import SocialIcon, { type SocialIconName } from './SocialIcons';
 import { contactPathForRole } from '../lib/contact';
+import { markWaitlistInteracted } from '../hooks/useAutoOpenWaitlist';
+
+type SocialLink = {
+  name: SocialIconName;
+  href: string;
+};
 
 export default function Footer() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const socials = [
-    { name: 'Facebook', href: '#', icon: '/landing/social-facebook.png' },
-    { name: 'Instagram', href: 'https://instagram.com/selorahealth', icon: '/landing/social-instagram.png' },
-    { name: 'X', href: 'https://x.com/selorahealth', icon: '/landing/social-x.png' },
-    { name: 'LinkedIn', href: 'https://www.linkedin.com/company/selorahealth', icon: '/landing/social-linkedin.png' },
-    { name: 'TikTok', href: 'https://tiktok.com/@selorahealth', icon: '/landing/social-tiktok.png' },
-    { name: 'WhatsApp', href: 'https://chat.whatsapp.com/JI2LK41IF8yHiJjEuWKk2M?mode=gi_t', icon: '/landing/social-whatsapp.png' },
+  const socials: SocialLink[] = [
+    { name: 'Facebook', href: '#' },
+    { name: 'Instagram', href: 'https://instagram.com/selorahealth' },
+    { name: 'X', href: 'https://x.com/selorahealth' },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/company/selorahealth' },
+    { name: 'TikTok', href: 'https://tiktok.com/@selorahealth' },
+    { name: 'WhatsApp', href: 'https://chat.whatsapp.com/JI2LK41IF8yHiJjEuWKk2M?mode=gi_t' },
   ];
 
   return (
@@ -23,18 +30,22 @@ export default function Footer() {
       {/* ── Watermark band: landing page background ── */}
       <div className="bg-[var(--background)] w-full overflow-hidden select-none pointer-events-none leading-none">
         <img
-          src="/landing/selorah-object-for-footer.png"
+          src="/landing/selorah-object-for-footer.webp"
           alt=""
           aria-hidden
+          width={3845}
+          height={1200}
+          loading="lazy"
+          decoding="async"
           className="w-full h-auto object-contain object-left-top block"
         />
       </div>
 
       {/* ── Blue footer content ── */}
-      <footer className="bg-primary text-white relative overflow-hidden font-sora">
+      <footer className="bg-[#4269F5] text-white relative overflow-hidden font-sora">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-12 pb-10 relative z-10">
           {/* Social icons */}
-          <div className="flex items-center gap-4 sm:gap-5 mb-10 sm:mb-12">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-3 mb-10 sm:mb-12">
             {socials.map((s) => (
               <a
                 key={s.name}
@@ -42,13 +53,9 @@ export default function Footer() {
                 target={s.href === '#' ? undefined : '_blank'}
                 rel={s.href === '#' ? undefined : 'noopener noreferrer'}
                 aria-label={s.name}
-                className="w-8 h-8 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-white opacity-90 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <img
-                  src={s.icon}
-                  alt=""
-                  className="w-5 h-5 object-contain brightness-0 invert"
-                />
+                <SocialIcon name={s.name} className="h-5 w-5" />
               </a>
             ))}
           </div>
@@ -66,8 +73,11 @@ export default function Footer() {
 
               <button
                 type="button"
-                onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center gap-2.5 rounded-md bg-white text-[#020924] font-semibold pl-5 pr-1.5 py-1.5 text-sm transition-all duration-300 hover:bg-gray-50 active:scale-[0.98] group"
+                onClick={() => {
+                  markWaitlistInteracted();
+                  setIsModalOpen(true);
+                }}
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-md bg-white text-[#020924] font-semibold pl-5 pr-1.5 py-1.5 text-base transition-all duration-300 hover:bg-gray-50 active:scale-[0.98] group"
               >
                 <span>Join The Waitlist</span>
                 <span className="w-8 h-8 rounded-md bg-[#ffffff] text-primary flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
@@ -78,47 +88,47 @@ export default function Footer() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-12 flex-1">
               <div>
-                <h4 className="font-bold text-white/70 text-xs uppercase tracking-widest mb-4">Product</h4>
-                <ul className="space-y-2.5 text-sm font-medium">
-                  <li><Link to="/#solutions" className="hover:text-white/80 transition-colors">For patients</Link></li>
-                  <li><Link to="/#solutions" className="hover:text-white/80 transition-colors">For doctors</Link></li>
-                  <li><Link to={contactPathForRole('hospital')} className="hover:text-white/80 transition-colors">For hospitals</Link></li>
-                  <li><Link to={contactPathForRole('researcher')} className="hover:text-white/80 transition-colors">For researchers</Link></li>
-                  <li><Link to={contactPathForRole('insurer')} className="hover:text-white/80 transition-colors">For insurers</Link></li>
-                  <li><Link to="/#security" className="hover:text-white/80 transition-colors">Security</Link></li>
-                  <li><Link to="/pricing" className="hover:text-white/80 transition-colors">Pricing</Link></li>
+                <h4 className="font-bold text-white text-xs uppercase tracking-widest mb-4">Product</h4>
+                <ul className="space-y-2.5 text-base font-medium">
+                  <li><Link to="/#solutions" className="hover:underline">For patients</Link></li>
+                  <li><Link to="/#solutions" className="hover:underline">For doctors</Link></li>
+                  <li><Link to={contactPathForRole('hospital')} className="hover:underline">For hospitals</Link></li>
+                  <li><Link to={contactPathForRole('researcher')} className="hover:underline">For researchers</Link></li>
+                  <li><Link to={contactPathForRole('insurer')} className="hover:underline">For insurers</Link></li>
+                  <li><Link to="/#security" className="hover:underline">Security</Link></li>
+                  <li><Link to="/pricing" className="hover:underline">Pricing</Link></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-bold text-white/70 text-xs uppercase tracking-widest mb-4">Company</h4>
-                <ul className="space-y-2.5 text-sm font-medium">
-                  <li><Link to="/about" className="hover:text-white/80 transition-colors">About</Link></li>
-                  <li><Link to="/blog" className="hover:text-white/80 transition-colors">Blog</Link></li>
-                  <li><Link to="/contact" className="hover:text-white/80 transition-colors">Schedule a Meeting</Link></li>
-                  <li><Link to="/careers" className="hover:text-white/80 transition-colors">Careers</Link></li>
+                <h4 className="font-bold text-white text-xs uppercase tracking-widest mb-4">Company</h4>
+                <ul className="space-y-2.5 text-base font-medium">
+                  <li><Link to="/about" className="hover:underline">About</Link></li>
+                  <li><Link to="/blog" className="hover:underline">Blog</Link></li>
+                  <li><Link to="/contact" className="hover:underline">Schedule a Meeting</Link></li>
+                  <li><Link to="/careers" className="hover:underline">Careers</Link></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-bold text-white/70 text-xs uppercase tracking-widest mb-4">Legal</h4>
-                <ul className="space-y-2.5 text-sm font-medium">
-                  <li><Link to="/privacy" className="hover:text-white/80 transition-colors">Privacy Policy</Link></li>
-                  <li><Link to="/terms" className="hover:text-white/80 transition-colors">Terms of use</Link></li>
-                  <li><Link to="/cookie-policy" className="hover:text-white/80 transition-colors">Cookie Policy</Link></li>
-                  <li><Link to="/dpa" className="hover:text-white/80 transition-colors">DPA</Link></li>
+                <h4 className="font-bold text-white text-xs uppercase tracking-widest mb-4">Legal</h4>
+                <ul className="space-y-2.5 text-base font-medium">
+                  <li><Link to="/privacy" className="hover:underline">Privacy Policy</Link></li>
+                  <li><Link to="/terms" className="hover:underline">Terms of use</Link></li>
+                  <li><Link to="/cookie-policy" className="hover:underline">Cookie Policy</Link></li>
+                  <li><Link to="/dpa" className="hover:underline">DPA</Link></li>
                 </ul>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-white/20 text-xs text-white/70">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-white/20 text-base text-white">
             <span>Copyright (c) 2026 Selorah Health</span>
             <span className="sm:inline">All Rights Reserved.</span>
-            <div className="flex items-center gap-4">
-              <Link to="/blog" className="hover:text-white transition-colors">Blog</Link>
-              <Link to="/about" className="hover:text-white transition-colors">Help Center</Link>
-              <Link to="/contact" className="hover:text-white transition-colors">Contact</Link>
+            <div className="flex flex-wrap items-center justify-center gap-x-4">
+              <Link to="/blog" className="inline-flex min-h-11 items-center hover:underline">Blog</Link>
+              <Link to="/about" className="inline-flex min-h-11 items-center hover:underline">Help Center</Link>
+              <Link to="/contact" className="inline-flex min-h-11 items-center hover:underline">Contact</Link>
             </div>
           </div>
         </div>

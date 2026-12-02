@@ -9,7 +9,8 @@ export const BRAND = {
   border: '#E6EAFF',
   site: 'https://www.selorah.app',
   logo: 'https://www.selorah.app/logo.png',
-  support: 'support@selorah.app',
+  contact: 'https://www.selorah.app/contact',
+  noReply: 'no-reply@selorah.app',
 } as const;
 
 export const SOCIAL_LINKS = [

@@ -102,8 +102,7 @@ Hooks > Send Email instead of inventing one:
 ```bash
 supabase secrets set \
   RESEND_API_KEY="re_your_key" \
-  EMAIL_FROM="Selorah Health <hello@selorah.app>" \
-  EMAIL_REPLY_TO="customer@selorah.app" \
+  EMAIL_FROM="Selorah Health <no-reply@selorah.app>" \
   SEND_EMAIL_HOOK_SECRET="v1,whsec_your_hook_secret" \
   EMAIL_CRON_SECRET="$(openssl rand -hex 32)" \
   EMAIL_UNSUBSCRIBE_SECRET="$(openssl rand -hex 32)"

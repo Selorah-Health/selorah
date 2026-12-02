@@ -63,6 +63,18 @@ check_template() {
     return
   fi
 
+  if jq -e '.html | test("mailto:")' "$tmp" >/dev/null 2>&1; then
+    printf 'FAIL  %-26s contains a mailto: link\n' "$template"
+    fail=$((fail + 1))
+    return
+  fi
+
+  if ! jq -e '.html | test("do not reply"; "i")' "$tmp" >/dev/null 2>&1; then
+    printf 'FAIL  %-26s missing the automated no-reply notice\n' "$template"
+    fail=$((fail + 1))
+    return
+  fi
+
   printf 'PASS  %-26s %s\n' "$template" "$(jq -r '.subject' "$tmp")"
   pass=$((pass + 1))
 }

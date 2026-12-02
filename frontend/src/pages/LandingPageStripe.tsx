@@ -28,6 +28,7 @@ import MotionProvider from '../components/MotionProvider';
 import Reveal from '../components/landing/Reveal';
 import HeroProductVideo from '../components/landing/HeroProductVideo';
 import { ANNOUNCEMENT_DISCLAIMER } from '../lib/siteContent';
+import { markWaitlistInteracted, useAutoOpenWaitlist } from '../hooks/useAutoOpenWaitlist';
 
 const RECORD_ROWS = [
   {
@@ -967,10 +968,13 @@ export default function LandingPageStripe() {
   const footerSentinelRef = useRef<HTMLDivElement | null>(null);
 
   const openWaitlist = (role: WaitlistRole = 'patient', source = 'unknown') => {
+    markWaitlistInteracted();
     setModalRole(role);
     setModalSource(source);
     setIsModalOpen(true);
   };
+
+  useAutoOpenWaitlist(() => openWaitlist('patient', 'auto-preloader'));
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

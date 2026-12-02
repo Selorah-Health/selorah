@@ -8,7 +8,6 @@
 export type EmailConfig = {
   apiKey: string;
   from: string;
-  replyTo?: string;
 };
 
 export type EmailTag = { name: string; value: string };
@@ -18,7 +17,6 @@ export type SendEmailInput = {
   subject: string;
   html: string;
   text?: string;
-  replyTo?: string;
   idempotencyKey?: string;
   tags?: EmailTag[];
   headers?: Record<string, string>;
@@ -32,14 +30,13 @@ export type SendEmailResult =
 
 export function getEmailConfig(): EmailConfig | null {
   const apiKey = Deno.env.get('RESEND_API_KEY')?.trim();
-  const from = Deno.env.get('EMAIL_FROM')?.trim();
-  if (!apiKey || !from) return null;
+  // Selorah mail is sent from an unmonitored no-reply address. EMAIL_FROM is
+  // still configurable for local/staging domains, but it must never point at
+  // an inbox that invites replies.
+  const from = Deno.env.get('EMAIL_FROM')?.trim() || 'Selorah Health <no-reply@selorah.app>';
+  if (!apiKey) return null;
 
-  return {
-    apiKey,
-    from,
-    replyTo: Deno.env.get('EMAIL_REPLY_TO')?.trim() || undefined,
-  };
+  return { apiKey, from };
 }
 
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
@@ -156,7 +153,6 @@ async function sendOnce(
       body: JSON.stringify({
         from: config.from,
         to: recipients,
-        reply_to: input.replyTo ? [input.replyTo] : config.replyTo ? [config.replyTo] : undefined,
         subject: input.subject,
         html: input.html,
         text: input.text || undefined,

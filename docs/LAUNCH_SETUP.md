@@ -109,8 +109,8 @@ Then:
 1. Create a Resend API key with sending access for `selorah.app`.
 2. Set Supabase Edge Function secrets:
    - `RESEND_API_KEY`
-   - `EMAIL_FROM=Selorah Health <hello@selorah.app>`
-   - `EMAIL_REPLY_TO=support@selorah.app`
+   - `EMAIL_FROM=Selorah Health <no-reply@selorah.app>`
+   - Do not set `EMAIL_REPLY_TO`; replies are not monitored.
    - `EMAIL_CRON_SECRET` (random 32 byte hex string)
 3. Deploy the auth and product email functions:
    `supabase functions deploy auth-email-hook --no-verify-jwt`

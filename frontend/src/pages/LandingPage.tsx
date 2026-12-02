@@ -23,6 +23,7 @@ import Footer from '../components/Footer';
 import SEOTitle from '../components/SEOTitle';
 import CTAButton from '../components/CTAButton';
 import WaitlistProof from '../components/WaitlistProof';
+import SocialIcon from '../components/SocialIcons';
 import MotionProvider from '../components/MotionProvider';
 import DeferredVideo from '../components/landing/DeferredVideo';
 import Reveal from '../components/landing/Reveal';
@@ -36,6 +37,7 @@ import LandingPricingSection from '../components/landing/LandingPricingSection';
 import { AdSlot, PartnerBand } from '../components/landing/AdSections';
 import { useSiteContent } from '../contexts/SiteContentContext';
 import { ANNOUNCEMENT_DISCLAIMER } from '../lib/siteContent';
+import { markWaitlistInteracted, useAutoOpenWaitlist } from '../hooks/useAutoOpenWaitlist';
 
 const PROBLEM_ITEMS = [
   {
@@ -395,12 +397,7 @@ function FounderSection() {
                   aria-label={`${section.name} on LinkedIn`}
                   className="inline-flex items-center gap-2 text-sm font-medium text-[#101217] transition-colors hover:text-primary"
                 >
-                  <img
-                    src="/landing/social-linkedin.png"
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                    aria-hidden="true"
-                  />
+                  <SocialIcon name="LinkedIn" className="h-4 w-4 text-primary" />
                   LinkedIn
                 </a>
                 <a
@@ -483,10 +480,13 @@ export default function LandingPage() {
   const { content } = useSiteContent();
 
   const openWaitlist = (role: WaitlistRole = 'patient', source = 'unknown') => {
+    markWaitlistInteracted();
     setModalRole(role);
     setModalSource(source);
     setIsModalOpen(true);
   };
+
+  useAutoOpenWaitlist(() => openWaitlist('patient', 'auto-preloader'));
 
   useEffect(() => {
     const onScroll = () => {

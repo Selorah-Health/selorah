@@ -8,7 +8,6 @@ import {
 } from 'node:crypto';
 
 const SITE = 'https://www.selorah.app';
-const SUPPORT = 'support@selorah.app';
 
 function signingSecret(): string {
   return (
@@ -80,7 +79,7 @@ export function readUnsubscribeToken(token: string): string | null {
 export function unsubscribeUrl(email: string): string {
   const token = unsubscribeToken(email);
   if (!token) {
-    return `mailto:${SUPPORT}?subject=${encodeURIComponent('Unsubscribe from Selorah email')}`;
+    return `${SITE}/unsubscribe`;
   }
   return `${SITE}/unsubscribe?token=${encodeURIComponent(token)}`;
 }

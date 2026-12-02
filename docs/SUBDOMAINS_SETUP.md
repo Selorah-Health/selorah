@@ -453,16 +453,15 @@ Do not create a second `v=spf1` record. Multiple SPF records break SPF.
 
 6. Wait for Resend to verify. This can take 15 minutes to 48 hours.
 
-### 7.2 Send from a real inbox
+### 7.2 Send from the unmonitored no-reply address
 
-Use a monitored address:
+Selorah transactional email is automated and should not invite replies:
 
 ```text
-Selorah Health <hello@selorah.app>
-Support <support@selorah.app>
+Selorah Health <no-reply@selorah.app>
 ```
 
-Do not use `noreply@` for support. Replies should reach a real inbox.
+Do not set `EMAIL_REPLY_TO`. The email footer states that the message is automated and points recipients to the website contact form for support.
 
 ### 7.3 API keys and the newsletter
 

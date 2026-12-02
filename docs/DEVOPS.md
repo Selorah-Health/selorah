@@ -123,9 +123,10 @@ Add these GitHub repository secrets before using the workflow:
 Set Edge Function secrets with the Supabase CLI, not in the repository:
 
 ```sh
-supabase secrets set RESEND_API_KEY=... EMAIL_FROM="Selorah Health <hello@selorah.app>" EMAIL_REPLY_TO=support@selorah.app SEND_EMAIL_HOOK_SECRET="v1,whsec_..." EMAIL_CRON_SECRET=... --project-ref dbpyyhrbekamyejizson
+supabase secrets set RESEND_API_KEY=... EMAIL_FROM="Selorah Health <no-reply@selorah.app>" SEND_EMAIL_HOOK_SECRET="v1,whsec_..." EMAIL_CRON_SECRET=... --project-ref dbpyyhrbekamyejizson
+supabase secrets unset EMAIL_REPLY_TO --project-ref dbpyyhrbekamyejizson --yes || true
 supabase secrets set DOJAH_APP_ID=... DOJAH_API_KEY=... DOJAH_BASE_URL=https://sandbox.dojah.io --project-ref dbpyyhrbekamyejizson
-supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:support@selorah.app --project-ref dbpyyhrbekamyejizson
+supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:no-reply@selorah.app --project-ref dbpyyhrbekamyejizson
 ```
 
 Rotate a secret immediately if it appears in a screenshot, log, or chat.

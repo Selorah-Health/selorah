@@ -83,6 +83,11 @@ jobs:
           # Standard Webhooks verifier.
           supabase secrets set SEND_EMAIL_HOOK_SECRET="$hook_secret" --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+          # Every message must come from the unmonitored no-reply address. Remove
+          # any Reply-To secret so replies are never routed to a mailbox.
+          supabase secrets set EMAIL_FROM="Selorah Health <no-reply@selorah.app>" --project-ref "$SUPABASE_PROJECT_ID" --yes
+          supabase secrets unset EMAIL_REPLY_TO --project-ref "$SUPABASE_PROJECT_ID" --yes || true
+
           payload="$(jq -n \
             --arg uri "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/auth-email-hook" \
             --arg secrets "v1,whsec_${hook_hex}" \

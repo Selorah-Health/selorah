@@ -61,8 +61,7 @@ supabase login
 supabase link --project-ref dbpyyhrbekamyejizson
 supabase secrets set \
   RESEND_API_KEY="re_your_key" \
-  EMAIL_FROM="Selorah Health <hello@selorah.app>" \
-  EMAIL_REPLY_TO="support@selorah.app" \
+  EMAIL_FROM="Selorah Health <no-reply@selorah.app>" \
   EMAIL_CRON_SECRET="$(openssl rand -hex 32)" \
   EMAIL_UNSUBSCRIBE_SECRET="$(openssl rand -hex 32)"
 ```
@@ -73,8 +72,8 @@ You can also set these in Supabase Dashboard, Edge Functions, Secrets.
 
 Notes:
 
-- `EMAIL_FROM` must use the verified domain. `hello@selorah.app` and `no-reply@selorah.app` are safe choices once the domain is verified.
-- `EMAIL_REPLY_TO` sends replies to the monitored inbox.
+- `EMAIL_FROM` must use the verified domain. Selorah sends from `no-reply@selorah.app`; the address is not monitored.
+- Do not set `EMAIL_REPLY_TO`. Every message is automated and the footer tells recipients not to reply. Support is available through the website contact form instead.
 - `SEND_EMAIL_HOOK_SECRET` must match the secret shown in Authentication, Hooks, Send Email. Copy that value exactly. Do not invent it.
 - `EMAIL_CRON_SECRET` protects the queue worker. Keep it private.
 - `EMAIL_UNSUBSCRIBE_SECRET` encrypts and authenticates unsubscribe links. If it is not set, the functions fall back to `EMAIL_CRON_SECRET`, but rotating the cron secret will invalidate older unsubscribe links. Rotate this secret if it is ever exposed; old links stop working by design.
@@ -284,7 +283,7 @@ Do not bulk reset failures without reading the errors. A bad sender or unverifie
 | Queue stays `queued` | Worker is not running or the cron secret is wrong | Check the schedule and `x-email-cron-secret` |
 | `mailer_autoconfirm` is true | Confirmation email is disabled | Turn it off in Authentication, Providers, Email |
 | Resend returns `403` | Domain is not verified | Finish DNS records and wait for verification |
-| Resend returns `422` | Sender is not on the verified domain | Use `hello@selorah.app` or `no-reply@selorah.app` |
+| Resend returns `422` | Sender is not on the verified domain | Use `no-reply@selorah.app` |
 | Messages go to spam | SPF, DKIM, or DMARC is missing | Fix DNS, then send a fresh test |
 
 ## 12. Security
@@ -299,7 +298,8 @@ Do not bulk reset failures without reading the errors. A bad sender or unverifie
 
 - [ ] Resend domain is Verified.
 - [ ] `RESEND_API_KEY` is set in Supabase.
-- [ ] `EMAIL_FROM` uses the verified domain.
+- [ ] `EMAIL_FROM` is `Selorah Health <no-reply@selorah.app>`.
+- [ ] `EMAIL_REPLY_TO` is not set, so replies are not routed to a mailbox.
 - [ ] `SEND_EMAIL_HOOK_SECRET` matches the Auth hook secret.
 - [ ] `auth-email-hook` is deployed.
 - [ ] `send-email` is deployed.

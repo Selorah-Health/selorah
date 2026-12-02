@@ -62,7 +62,7 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
           { label: 'City', value: city || 'Not provided' },
         ],
         action: { label: 'Read the latest updates', href: `${BRAND.site}/blog` },
-        note: 'You can reply to this email if your city or role changes. We will not send spam.',
+        note: 'You can update your city or role from the waitlist page. We will not send spam.',
       });
 
     case 'welcome':
@@ -101,7 +101,7 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
           { label: 'Device', value: device || 'Unknown device' },
         ],
         action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
-        note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
+        note: `If this was not you, change your password immediately and contact support at ${BRAND.contact}.`,
       });
 
     case 'new_survey':
@@ -174,7 +174,7 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
         heading: 'Your withdrawal has been sent',
         paragraphs: [
           `Hi ${firstName}, your withdrawal has been processed and sent to your bank account.`,
-          'Bank processing times can vary. If it does not arrive, reply to this email with the reference below.',
+          'Bank processing times can vary. If it does not arrive, contact support at selorah.app/contact with the reference below.',
         ],
         details: [
           { label: 'Amount', value: amount || 'See earnings' },
@@ -205,7 +205,7 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
           { label: 'Device', value: device || 'Unknown device' },
         ],
         action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
-        note: `If this was not you, reset your password again and contact ${BRAND.support}.`,
+        note: `If this was not you, reset your password again and contact support at ${BRAND.contact}.`,
       });
 
     case 'record_shared':
@@ -287,7 +287,7 @@ export function renderProductTemplate(email: QueuedEmail): RenderedEmail {
           { label: 'Device', value: device || 'Unknown device' },
         ],
         action: { label: 'Review security', href: `${BRAND.site}/dashboard/security` },
-        note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
+        note: `If this was not you, change your password immediately and contact support at ${BRAND.contact}.`,
       });
 
     case 'hospital_invite':

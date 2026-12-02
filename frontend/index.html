@@ -115,6 +115,14 @@
           splash.classList.add('is-hiding');
           window.setTimeout(function () {
             if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+            // Let the landing pages start their waitlist timer only after the
+            // splash has actually left the screen.
+            try {
+              window.dispatchEvent(new Event('selorah:splash-hidden'));
+            } catch (error) {
+              // Very old browsers: no custom event support, the landing page
+              // will fall back to checking whether the splash is gone.
+            }
           }, 400);
         }
 
@@ -178,7 +186,6 @@
         window.setTimeout(function () {
           if (path === '/') {
             preload('/landing/dashboard-preview.webp', 'low');
-            preload('/landing/social-linkedin.png', 'low');
           }
         }, 0);
 

@@ -180,14 +180,14 @@ export function layout(input: LayoutInput): RenderedEmail {
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0;">
                   <tr>${socialHtml}</tr>
                 </table>
-                <p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.78);">${BRAND.name} Limited, Lagos, Nigeria. Questions? <a href="mailto:${BRAND.support}" style="color:rgba(255,255,255,0.88);text-decoration:underline;">${BRAND.support}</a></p>
-                <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.78);">
+                <p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.82);">${BRAND.name} Limited, Lagos, Nigeria. This is an automated message from ${BRAND.noReply}; please do not reply.</p>
+                <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.82);">
                   <a href="${BRAND.site}/privacy" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Privacy</a>
                   &nbsp;&middot;&nbsp;
                   <a href="${BRAND.site}/terms" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Terms</a>
                   ${unsubscribeFooterHtml}
                   &nbsp;&middot;&nbsp;
-                  <a href="mailto:${BRAND.support}" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Contact</a>
+                  <a href="${BRAND.contact}" style="display:inline-block;padding:10px 6px;color:rgba(255,255,255,0.88);text-decoration:underline;">Contact support</a>
                 </p>
               </td>
             </tr>
@@ -210,6 +210,8 @@ export function layout(input: LayoutInput): RenderedEmail {
     input.note ? `\n${input.note}` : '',
     '',
     BRAND.name,
+    `This is an automated message from ${BRAND.noReply}. Please do not reply.`,
+    `Contact support: ${BRAND.contact}`,
     `${BRAND.site}/privacy - ${BRAND.site}/terms`,
     `Unsubscribe: ${unsubscribeHref}`,
   ]

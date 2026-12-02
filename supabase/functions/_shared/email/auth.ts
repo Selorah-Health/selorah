@@ -297,6 +297,7 @@ function renderEmailChangeCurrent(input: {
       ],
       url: input.confirmationUrl,
       note: 'If you did not request this change, ignore this email and review your account security.',
+      unsubscribeTo: input.to,
     }),
     kind: 'email_change_current',
   };
@@ -342,6 +343,7 @@ function renderOtpEmail(input: {
         `Verification code: ${input.token}`,
       ],
       note: 'Never share this code with anyone. Selorah will never ask you for it.',
+      unsubscribeTo: input.to,
     }),
     kind: input.kind,
   };
@@ -374,7 +376,7 @@ function renderNotificationEmail(input: {
       { label: 'Time', value: new Date().toISOString() },
     ],
     action: { label: 'Review account security', href: securityUrl },
-    note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
+    note: `If this was not you, change your password immediately and contact support at ${BRAND.contact}.`,
   });
 
   return {
@@ -388,7 +390,8 @@ function renderNotificationEmail(input: {
         'If you made this change, no action is needed. If you did not, secure your account immediately.',
       ],
       url: securityUrl,
-      note: `If this was not you, contact ${BRAND.support} immediately and change your password.`,
+      note: `If this was not you, change your password immediately and contact support at ${BRAND.contact}.`,
+      unsubscribeTo: input.to,
     }),
     kind: `notification:${input.action}`,
   };
@@ -417,12 +420,13 @@ function renderTemplateEmail(input: {
     to: input.to,
     subject: input.subject,
     html,
-    text: `${textFor({
+    text: textFor({
       firstName: input.firstName,
       lines: input.textLines,
       url: input.confirmationUrl,
       note: input.note,
-    })}\n\nUnsubscribe: ${preferenceUrl}\n`,
+      unsubscribeTo: input.to,
+    }),
     kind: input.kind,
   };
 }
@@ -432,6 +436,7 @@ function textFor(input: {
   lines: string[];
   url?: string;
   note?: string;
+  unsubscribeTo?: string;
 }): string {
   return [
     `Hi ${input.firstName},`,
@@ -441,7 +446,10 @@ function textFor(input: {
     ...(input.note ? ['', input.note] : []),
     '',
     BRAND.name,
+    `This is an automated message from ${BRAND.noReply}. Please do not reply.`,
+    `Contact support: ${BRAND.contact}`,
     BRAND.site,
+    ...(input.unsubscribeTo ? [`Unsubscribe: ${unsubscribeUrl(input.unsubscribeTo)}`] : []),
   ].join('\n');
 }
 

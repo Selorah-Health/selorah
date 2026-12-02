@@ -347,7 +347,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     linkedinUrl: 'https://www.linkedin.com/in/thedesigngm',
     xUrl: 'https://x.com/thedesigngm',
-    imageUrl: '/landing/team-samuel.png',
+    imageUrl: '/landing/team-samuel.webp',
   },
   finalCta: {
     enabled: true,
