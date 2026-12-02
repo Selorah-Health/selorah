@@ -395,7 +395,7 @@ export default function WaitlistModal({
                 <button
                   type="button"
                   onClick={shareWaitlist}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.99]"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#4269F5] text-sm font-semibold text-white transition-colors hover:bg-[#3557D4] active:scale-[0.99]"
                 >
                   <ShareIcon className="h-4 w-4" />
                   {copied ? 'Invite link copied' : 'Invite a friend'}
@@ -438,7 +438,7 @@ export default function WaitlistModal({
                 )}
 
                 <div>
-                  <p className="mb-2 text-xs font-medium text-white/45">
+                  <p className="mb-2 text-xs font-medium text-white/60">
                     I am joining as
                   </p>
                   <div className="grid grid-cols-3 gap-2">
@@ -463,19 +463,19 @@ export default function WaitlistModal({
                             <span className="text-[12px] font-semibold text-white">{option.label}</span>
                             {selected && <CheckIcon className="h-3 w-3 shrink-0 text-primary" />}
                           </span>
-                          <span className="mt-0.5 block text-[9px] font-medium leading-tight text-white/40">
+                          <span className="mt-0.5 block text-[11px] font-medium leading-tight text-white/60">
                             {option.hint}
                           </span>
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-[10px] font-medium leading-relaxed text-white/35">
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-white/60">
                     Hospital, research, or insurance team?{' '}
                     <Link
                       to={contactPathForRole('hospital')}
                       onClick={onClose}
-                      className="font-semibold text-primary hover:underline"
+                      className="font-semibold text-primary underline underline-offset-2 hover:text-white"
                     >
                       Talk to our team first
                     </Link>
@@ -504,7 +504,7 @@ export default function WaitlistModal({
                         setErrorMsg(null);
                       }}
                       placeholder={isHospital ? 'St. Mary Hospital' : 'Your full name'}
-                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </span>
                 </label>
@@ -526,7 +526,7 @@ export default function WaitlistModal({
                         setErrorMsg(null);
                       }}
                       placeholder="you@email.com"
-                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </span>
                 </label>
@@ -549,7 +549,7 @@ export default function WaitlistModal({
                             setErrorMsg(null);
                           }}
                           placeholder="Who should we speak to?"
-                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </span>
                     </label>
@@ -565,7 +565,7 @@ export default function WaitlistModal({
                           value={city}
                           onChange={(event) => setCity(event.target.value)}
                           placeholder="Lagos"
-                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </label>
                       <label className="block">
@@ -580,7 +580,7 @@ export default function WaitlistModal({
                             value={phone}
                             onChange={(event) => setPhone(event.target.value)}
                             placeholder="+234"
-                            className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] pl-11 pr-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
                         </span>
                       </label>
@@ -600,7 +600,7 @@ export default function WaitlistModal({
                         value={organization}
                         onChange={(event) => setOrganization(event.target.value)}
                         placeholder="Where you practise"
-                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
                     <label className="block">
@@ -612,7 +612,7 @@ export default function WaitlistModal({
                         value={specialty}
                         onChange={(event) => setSpecialty(event.target.value)}
                         placeholder="Cardiology"
-                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-[#080A16] px-4 text-base text-white placeholder:text-white/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
                   </div>

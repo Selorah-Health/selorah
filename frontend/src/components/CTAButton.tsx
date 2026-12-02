@@ -27,7 +27,7 @@ export default function CTAButton({
   };
 
   const variants = {
-    primary: 'bg-primary text-white hover:bg-primary-hover',
+    primary: 'bg-[#4269F5] text-white hover:bg-[#3557D4]',
     outline: 'border border-[#D5DCE8] bg-white text-[#101217] hover:bg-[#F6F8FA]',
     white: 'border border-white/20 bg-white text-[#101217] hover:bg-[#F6F8FA]',
     dark: 'bg-[#101217] text-white hover:bg-[#020924]',

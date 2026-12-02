@@ -112,21 +112,21 @@ export default function PrivacyPrompt() {
                 <button
                   type="button"
                   onClick={() => finish(false, false)}
-                  className="min-h-[40px] rounded-2xl border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
+                  className="min-h-[44px] rounded-2xl border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F6F8FA]"
                 >
                   Essential only
                 </button>
                 <button
                   type="button"
                   onClick={() => finish(true, true)}
-                  className="min-h-[40px] rounded-2xl bg-primary px-3.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover"
+                  className="min-h-[44px] rounded-2xl bg-[#4269F5] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#3557D4]"
                 >
                   Accept all
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
-                  className="min-h-[40px] rounded-2xl px-2 text-xs font-semibold text-primary transition-colors hover:text-primary-hover"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl px-2 text-xs font-semibold text-[#4269F5] transition-colors hover:text-[#3557D4]"
                 >
                   Manage
                 </button>

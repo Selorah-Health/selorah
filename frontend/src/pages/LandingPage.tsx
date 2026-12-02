@@ -516,7 +516,7 @@ export default function LandingPage() {
               {content.announcement.text}{' '}
               <Link
                 to={content.hero.secondaryCtaHref}
-                className="inline-flex items-center gap-1 font-medium text-[#8FA8FF] transition-colors hover:text-white"
+                className="inline-flex items-center gap-1 font-medium text-[#8FA8FF] underline underline-offset-2 transition-colors hover:text-white"
               >
                 {content.announcement.linkLabel}
                 <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={2} />

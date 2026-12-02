@@ -1011,7 +1011,7 @@ export default function LandingPageStripe() {
                 <button
                   type="button"
                   onClick={() => openWaitlist('patient', 'announcement')}
-                  className="inline-flex items-center gap-1 font-medium text-[#8FA8FF] transition-colors hover:text-white"
+                  className="inline-flex items-center gap-1 font-medium text-[#8FA8FF] underline underline-offset-2 transition-colors hover:text-white"
                 >
                   Join the waitlist
                   <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={2} />
