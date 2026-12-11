@@ -259,7 +259,7 @@ Resend's `sent` status only means Resend accepted the API request. To see delive
 2. URL: `https://dbpyyhrbekamyejizson.supabase.co/functions/v1/resend-webhook`
 3. Subscribe to `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed`, `email.suppressed`, `email.opened`, and `email.clicked`.
 4. Copy the signing secret (`whsec_...`).
-5. Store it as a Supabase secret and as the `RESEND_WEBHOOK_SECRET` GitHub secret:
+5. Store it as the `RESEND_WEBHOOK_SECRET` Supabase function secret. Optionally add the same value as the `RESEND_WEBHOOK_SECRET` GitHub secret so the production workflow keeps it in sync:
 
    ```bash
    supabase secrets set RESEND_WEBHOOK_SECRET="whsec_..." --project-ref dbpyyhrbekamyejizson
