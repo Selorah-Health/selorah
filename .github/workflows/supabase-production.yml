@@ -88,6 +88,12 @@ jobs:
           supabase secrets set EMAIL_FROM="Selorah Health <no-reply@selorah.app>" --project-ref "$SUPABASE_PROJECT_ID" --yes
           supabase secrets unset EMAIL_REPLY_TO --project-ref "$SUPABASE_PROJECT_ID" --yes || true
 
+          # Optional until the Resend webhook is created. The value must match
+          # the signing secret shown by Resend for this endpoint.
+          if [ -n "${{ secrets.RESEND_WEBHOOK_SECRET }}" ]; then
+            supabase secrets set RESEND_WEBHOOK_SECRET="${{ secrets.RESEND_WEBHOOK_SECRET }}" --project-ref "$SUPABASE_PROJECT_ID" --yes
+          fi
+
           payload="$(jq -n \
             --arg uri "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/auth-email-hook" \
             --arg secrets "v1,whsec_${hook_hex}" \
@@ -110,4 +116,8 @@ jobs:
       - name: Deploy unsubscribe function
         if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
         run: supabase functions deploy unsubscribe --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy Resend webhook
+        if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
+        run: supabase functions deploy resend-webhook --no-verify-jwt --use-api --remote="$SUPABASE_PROJECT_ID" --yes
 

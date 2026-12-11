@@ -77,6 +77,7 @@ Notes:
 - `SEND_EMAIL_HOOK_SECRET` must match the secret shown in Authentication, Hooks, Send Email. Copy that value exactly. Do not invent it.
 - `EMAIL_CRON_SECRET` protects the queue worker. Keep it private.
 - `EMAIL_UNSUBSCRIBE_SECRET` encrypts and authenticates unsubscribe links. If it is not set, the functions fall back to `EMAIL_CRON_SECRET`, but rotating the cron secret will invalidate older unsubscribe links. Rotate this secret if it is ever exposed; old links stop working by design.
+- `RESEND_WEBHOOK_SECRET` is optional until you create the Resend webhook. Set it to the `whsec_...` signing secret shown by Resend; see section 10. Without it, sending still works but delivery events are not recorded.
 - Function secrets are available to every function in the project. You do not need to redeploy after changing a secret, but you do need to redeploy after changing function code.
 
 ## 4. Deploy the functions
@@ -85,6 +86,7 @@ Notes:
 supabase functions deploy auth-email-hook --no-verify-jwt
 supabase functions deploy send-email --no-verify-jwt
 supabase functions deploy unsubscribe --no-verify-jwt
+supabase functions deploy resend-webhook --no-verify-jwt
 ```
 
 `auth-email-hook` must be deployed without JWT verification because Supabase Auth calls it with a webhook signature, not a user JWT. It verifies the Standard Webhooks signature itself.
@@ -92,6 +94,8 @@ supabase functions deploy unsubscribe --no-verify-jwt
 `send-email` is deployed without JWT verification because the scheduled worker calls it with `x-email-cron-secret`.
 
 `unsubscribe` is deployed without JWT verification because the link is opened by the recipient. It verifies the signed unsubscribe token itself.
+
+`resend-webhook` is deployed without JWT verification because Resend calls it server-to-server. It verifies the Svix signature with `RESEND_WEBHOOK_SECRET` and rejects stale requests.
 
 The unsubscribe table is created by `supabase/migrations/20261119000000_email_unsubscribes.sql`. Apply it with the normal migration push:
 
@@ -218,7 +222,9 @@ limit 20;
 
 ## 9. Run the queue worker
 
-Enable `pg_cron` and `pg_net` in Supabase Dashboard, Database, Extensions, then run this once in the SQL editor. Replace the secret placeholder first.
+The repository's `.github/workflows/email-queue.yml` already calls the worker every five minutes. It needs the `EMAIL_CRON_SECRET` GitHub secret. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` as GitHub secrets for a staging project, or use the production defaults. You can also run it on demand from the Actions tab.
+
+If you prefer Supabase's scheduler, enable `pg_cron` and `pg_net` in Dashboard, Database, Extensions, then run this once in the SQL editor. Replace the secret placeholder first.
 
 ```sql
 select cron.schedule(
@@ -245,7 +251,55 @@ select cron.unschedule('selorah-send-email');
 
 An external scheduler such as a GitHub Action or cron-job.org also works. Call the same endpoint once a minute or once every five minutes.
 
-## 10. Recover queued email
+## 10. Track delivery with the Resend webhook
+
+Resend's `sent` status only means Resend accepted the API request. To see delivered, delayed, bounced, and complained events, create a webhook in Resend:
+
+1. Open Resend, Webhooks, Add endpoint.
+2. URL: `https://dbpyyhrbekamyejizson.supabase.co/functions/v1/resend-webhook`
+3. Subscribe to `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed`, `email.suppressed`, `email.opened`, and `email.clicked`.
+4. Copy the signing secret (`whsec_...`).
+5. Store it as a Supabase secret and as the `RESEND_WEBHOOK_SECRET` GitHub secret:
+
+   ```bash
+   supabase secrets set RESEND_WEBHOOK_SECRET="whsec_..." --project-ref dbpyyhrbekamyejizson
+   ```
+
+6. Deploy the endpoint (the production workflow does this automatically):
+
+   ```bash
+   supabase functions deploy resend-webhook --no-verify-jwt
+   ```
+
+The endpoint verifies every request with the Svix signature and rejects requests older than five minutes. Events are stored in `public.email_events`; product queue rows are updated by `provider_id` with `provider_status`, `delivered_at`, `bounced_at`, and `last_event_at`.
+
+Check the latest events for a recipient:
+
+```sql
+select event_type, provider_id, subject, source, kind, occurred_at
+from public.email_events
+where recipient = 'person@example.com'
+order by occurred_at desc
+limit 20;
+```
+
+Check product queue state:
+
+```sql
+select id, template, status, provider_status, delivered_at, bounced_at, error, created_at, sent_at
+from public.email_queue
+where to_email = 'person@example.com'
+order by created_at desc
+limit 10;
+```
+
+The health check returns `configured: true` after the secret is set:
+
+```bash
+curl https://dbpyyhrbekamyejizson.supabase.co/functions/v1/resend-webhook
+```
+
+## 11. Recover queued email
 
 When Resend was not configured, product email stayed queued. That is intentional: no message is silently dropped.
 
@@ -269,7 +323,7 @@ where id = 'THE_EMAIL_ID';
 
 Do not bulk reset failures without reading the errors. A bad sender or unverified domain will fail again.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
@@ -281,12 +335,15 @@ Do not bulk reset failures without reading the errors. A bad sender or unverifie
 | Signup says email sent but nothing arrives | Hook is not enabled, or the function is failing | Check the hook toggle and function logs |
 | `send-email` returns `configured: false` | Missing Resend secrets | Set `RESEND_API_KEY` and `EMAIL_FROM` |
 | Queue stays `queued` | Worker is not running or the cron secret is wrong | Check the schedule and `x-email-cron-secret` |
+| `resend-webhook` returns `500` with `RESEND_WEBHOOK_SECRET is not set` | Webhook secret is missing | Add the secret from the Resend webhook endpoint |
+| `resend-webhook` returns `401` | Signing secret does not match | Copy the exact `whsec_...` value again |
+| Delivery stays at `email.sent` | Webhook is not configured or not receiving events | Check the Resend webhook deliveries and the function logs |
 | `mailer_autoconfirm` is true | Confirmation email is disabled | Turn it off in Authentication, Providers, Email |
 | Resend returns `403` | Domain is not verified | Finish DNS records and wait for verification |
 | Resend returns `422` | Sender is not on the verified domain | Use `no-reply@selorah.app` |
 | Messages go to spam | SPF, DKIM, or DMARC is missing | Fix DNS, then send a fresh test |
 
-## 12. Security
+## 13. Security
 
 - Never commit the Resend key, hook secret, cron secret, service role key, or database password.
 - Use a Resend key with sending access only.
@@ -303,6 +360,9 @@ Do not bulk reset failures without reading the errors. A bad sender or unverifie
 - [ ] `SEND_EMAIL_HOOK_SECRET` matches the Auth hook secret.
 - [ ] `auth-email-hook` is deployed.
 - [ ] `send-email` is deployed.
+- [ ] `RESEND_WEBHOOK_SECRET` is set.
+- [ ] `resend-webhook` is deployed.
+- [ ] Resend webhook endpoint points at the function.
 - [ ] Send Email Hook is enabled and points at the function.
 - [ ] Email provider is enabled and `mailer_autoconfirm` is off.
 - [ ] Auth Site URL and redirect URLs are correct.

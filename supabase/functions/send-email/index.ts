@@ -201,9 +201,17 @@ Deno.serve(async (request) => {
 
     if (result.ok) {
       sent += 1;
+      const sentAt = new Date().toISOString();
       await admin
         .from('email_queue')
-        .update({ status: 'sent', sent_at: new Date().toISOString(), error: null })
+        .update({
+          status: 'sent',
+          sent_at: sentAt,
+          error: null,
+          provider_id: result.id || null,
+          provider_status: 'email.sent',
+          last_event_at: sentAt,
+        })
         .eq('id', email.id);
     } else {
       failed += 1;
