@@ -271,6 +271,17 @@ Resend's `sent` status only means Resend accepted the API request. To see delive
    supabase functions deploy resend-webhook --no-verify-jwt
    ```
 
+If you have a Resend API key with webhook access, you can create or reuse the endpoint and store the secret in one step:
+
+```bash
+RESEND_API_KEY=re_... \
+SUPABASE_ACCESS_TOKEN=sbp_... \
+SUPABASE_PROJECT_ID=dbpyyhrbekamyejizson \
+  ./scripts/setup-resend-webhook.sh
+```
+
+The script never prints the signing secret. If the sending key is restricted to sending only, use the dashboard steps above.
+
 The endpoint verifies every request with the Svix signature and rejects requests older than five minutes. Events are stored in `public.email_events`; product queue rows are updated by `provider_id` with `provider_status`, `delivered_at`, `bounced_at`, and `last_event_at`.
 
 Check the latest events for a recipient:
