@@ -34,6 +34,7 @@ import CareTeamsSection from '../components/landing/CareTeamsSection';
 import WhatHappensNext from '../components/landing/WhatHappensNext';
 import InstitutionalValueSection from '../components/landing/InstitutionalValueSection';
 import LandingPricingSection from '../components/landing/LandingPricingSection';
+import ScrollGradientReveal from '../components/ui/scroll-gradient-reveal';
 import { AdSlot, PartnerBand } from '../components/landing/AdSections';
 import { useSiteContent } from '../contexts/SiteContentContext';
 import { ANNOUNCEMENT_DISCLAIMER } from '../lib/siteContent';
@@ -502,7 +503,7 @@ export default function LandingPage() {
 
   return (
     <MotionProvider>
-      <div className="min-h-screen overflow-x-hidden bg-[var(--background)] font-sans text-[var(--foreground)] selection:bg-primary/30 selection:text-primary">
+      <div className="min-h-screen overflow-x-clip bg-[var(--background)] font-sans text-[var(--foreground)] selection:bg-primary/30 selection:text-primary">
         <SEOTitle
           title="Patient-owned health records for Africa"
           description="Patients control their medical history. Hospitals get complete context. Insurers process cleaner claims. Researchers access consented African data. Built by Selorah Health."
@@ -599,6 +600,14 @@ export default function LandingPage() {
         </Reveal>
         <FaqSection />
         <FounderSection />
+        <ScrollGradientReveal
+          beforeText="Your health history"
+          beforeText2="should follow you"
+          afterText="Own every record"
+          afterText2="Share it on your terms"
+          scrollLength={2}
+          label="Own your health record"
+        />
         <Reveal>
           <FinalCtaSection onJoin={() => openWaitlist('patient', 'final-cta')} />
         </Reveal>
