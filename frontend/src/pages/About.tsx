@@ -64,7 +64,7 @@ export default function About() {
       heroImage="/assets/hero-bg-image-1.webp"
       heroTone="dark"
     >
-      <section className="-mt-24 mb-16 grid gap-3 sm:grid-cols-3">
+      <section className="relative z-10 -mt-24 mb-16 grid gap-3 sm:grid-cols-3">
         {[
           { value: '4', label: 'portals, one record', icon: BuildingOffice2Icon },
           { value: '1', label: 'permanent emergency card', icon: HeartIcon },

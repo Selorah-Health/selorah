@@ -242,17 +242,17 @@ function OwnershipSection() {
       <span id="security" className="block scroll-mt-24" aria-hidden />
       <section
         id="ownership"
-        className="scroll-mt-24 bg-[#020924] px-5 py-16 text-white sm:px-8 sm:py-20 md:py-24 lg:px-10"
+        className="scroll-mt-24 bg-[var(--primary)] px-5 py-16 text-white sm:px-8 sm:py-20 md:py-24 lg:px-10"
       >
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 max-w-3xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-white/80">
               {section.eyebrow}
             </p>
             <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem]">
               {section.title}
             </h2>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
               {section.body}
             </p>
           </div>
@@ -261,8 +261,11 @@ function OwnershipSection() {
             {OWNERSHIP_CARDS.map((card) => {
               const Icon = card.icon;
               return (
-                <div key={card.title} className="border border-white/10 bg-white/5 p-5">
-                  <Icon className="h-6 w-6 text-primary" strokeWidth={1.6} />
+                <div
+                  key={card.title}
+                  className="border border-white/25 bg-white/10 p-5 transition-colors hover:border-white/50 hover:bg-white/15"
+                >
+                  <Icon className="h-6 w-6 text-white" strokeWidth={1.6} />
                   <h3 className="mt-4 text-sm font-semibold leading-snug text-white">
                     {card.title}
                   </h3>
